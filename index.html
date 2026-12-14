@@ -42,8 +42,27 @@ button.danger{background:#dc2626;color:#fff}
 .titem .mtext{flex:1;margin:0;max-height:90px}
 .updbar{position:fixed;left:12px;right:12px;bottom:12px;background:var(--card);color:var(--fg);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;z-index:55;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:.9rem}
 .updbar span{flex:1;min-width:180px}
+.helpgrp{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 8px}
+.helpgrp button{padding:5px 10px;font-size:.8rem;border-radius:999px}
+.info{padding:0 8px;line-height:22px;font-size:.8rem;border-radius:999px;background:var(--bg);color:var(--ac);border:1px solid var(--bd)}
+.mcard.wide{max-width:600px}
+.hhead{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.hsearch{width:100%;margin:6px 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tab{padding:6px 12px;font-size:.85rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd)}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.hbody details{border-top:1px solid var(--bd);padding:8px 0}
+.hbody summary{cursor:pointer;font-weight:600;line-height:1.4}
+.hbody .hp{margin:6px 0 0;line-height:1.55;word-break:break-word}
+.hbody .hh{margin:10px 0 0;font-weight:600;color:var(--ac)}
+.hbody .hli{margin:4px 0 0 4px;padding-left:14px;text-indent:-14px;line-height:1.5;word-break:break-word}
+.hbody .htag{font-size:.75rem;color:var(--mut);font-weight:400}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;font-size:.9rem}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.rb.nm{border-color:#38bdf8;background:rgba(56,189,248,.08)}
+.rb.nm .rtag{background:#0284c7}
+.rb.act.nm{border:2px solid #0ea5e9}
+.nmin{width:100%;margin-bottom:6px;font-weight:600;padding:5px 8px;border-color:#d4a017}
 .bxtag{font-size:.75rem;color:var(--mut);border:1px solid var(--bd);border-radius:6px;padding:1px 6px}
 .ctl{flex-wrap:nowrap;gap:8px}.ctl button{padding:8px 12px}#seekbar{flex:1;min-width:0;padding:0;accent-color:var(--ac)}#tm{font-size:.8rem;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 #draw{position:absolute;inset:0;display:none;z-index:5;touch-action:none;cursor:crosshair;box-shadow:inset 0 0 0 3px rgba(91,141,250,.9)}
@@ -71,6 +90,12 @@ details.card[open] summary{margin-bottom:4px}
 </head>
 <body>
 <main>
+<div class="helpgrp" id="helpgrp">
+  <button class="g" data-tab="start" title="เริ่มต้นใช้งานทีละขั้น">❓ เริ่มต้น</button>
+  <button class="g" data-tab="settings" title="อธิบายการตั้งค่าแต่ละช่อง">⚙ ตั้งค่า</button>
+  <button class="g" data-tab="result" title="อธิบายปุ่มต่างๆ ในผลลัพธ์">🧰 ผลลัพธ์</button>
+  <button class="g" data-tab="trouble" title="แก้ปัญหาที่พบบ่อย">🛟 แก้ปัญหา</button>
+</div>
 <h1>สแกนตัวหนังสือจากวิดีโอ → .srt</h1>
 <div class="row" style="margin:0 0 10px"><button id="projbtn" class="g">📂 งานที่บันทึกไว้ (0)</button><button id="installbtn" class="g" style="display:none">📲 ติดตั้งเป็นแอป</button></div>
 <p class="s">ประมวลผลในเบราว์เซอร์ของคุณทั้งหมด วิดีโอไม่ถูกอัปโหลดไปไหน (ต้องมีอินเทอร์เน็ตเพื่อโหลดตัว OCR ครั้งแรก)</p>
@@ -122,6 +147,19 @@ details.card[open] summary{margin-bottom:4px}
     <button id="addbox" class="g" disabled>＋ เพิ่มกรอบ</button>
     <button id="delbox" class="g" disabled>🗑 ลบกรอบนี้</button>
     <button id="editbox" class="g" disabled>✋ ย้าย/ปรับขนาด</button>
+  </div>
+  <div class="row"><label><input type="checkbox" id="namemode"> โหมดมีชื่อตัวละคร (ชื่อผู้พูดอยู่เหนือบรรทัดคำพูด)</label></div>
+  <div class="row" id="nmrow" style="display:none">
+    <label>โหมดภาพของกรอบชื่อ
+      <select id="nmmode">
+        <option value="adapt" selected>ตัวอักษรมีสี/โปร่งแสง</option>
+        <option value="outline">ตัวอักษรสีอ่อนมีขอบเข้ม</option>
+        <option value="light">ตัวอักษรสีอ่อน (พื้นเรียบ/กล่องดำ)</option>
+        <option value="dark">ตัวอักษรสีเข้ม</option>
+        <option value="raw">ภาพต้นฉบับ</option>
+      </select></label>
+    <button id="rolebox" class="g" disabled>กรอบที่เลือก: คำพูด</button>
+    <span class="hint" style="margin:0;flex-basis:100%">กรอบสีฟ้า (ป้าย "ชื่อ") = กรอบอ่านชื่อตัวละคร กรอบอื่น = กรอบคำพูด · ลากกรอบชื่อให้ครอบเฉพาะชื่อ</span>
   </div>
   <div class="row">
     <label>ภาษา
@@ -205,6 +243,16 @@ details.card[open] summary{margin-bottom:4px}
   </div>
   <div class="row" id="trashbar" style="display:none"><button id="undobtn" class="g" style="display:none">↩ ย้อนกลับ</button><button id="trashbtn" class="g">🗑 ถังขยะ (0)</button><span class="hint" id="trhint" style="margin:0">ข้อความที่ลบแล้วกู้คืนได้จากที่นี่</span></div>
   <div id="cues"></div>
+  <div class="row" id="nmfmtrow" style="display:none">
+    <label>ใส่ชื่อตัวละครในไฟล์ .srt
+      <select id="nmfmt">
+        <option value="none">ไม่ใส่ชื่อ</option>
+        <option value="colon">ชื่อ: ข้อความ</option>
+        <option value="bracket">[ชื่อ] ข้อความ</option>
+        <option value="line">ชื่อ ขึ้นบรรทัดแรก</option>
+      </select></label>
+    <span class="hint" style="margin:0">.txt จะมีชื่อนำหน้าเสมอ</span>
+  </div>
   <div class="row">
     <button id="dl">ดาวน์โหลด .srt</button>
     <button id="dltxt" class="g">ดาวน์โหลด .txt (มีเวลา)</button>
@@ -238,7 +286,7 @@ let active=0,R=boxes[0],prevR=null,edit=false;   // R = กรอบที่เ
 /* ---------- เลือกไฟล์ ---------- */
 function setBusy(b){
   $('go').disabled=b;$('stop').disabled=!b;$('test').disabled=b;$('pick').disabled=b;$('reset').disabled=b;
-  ['pp','b1','f1','seekbar','addcue','mu','addbox','editbox','addaud'].forEach(id=>$(id).disabled=b);
+  ['pp','b1','f1','seekbar','addcue','mu','addbox','editbox','addaud','rolebox'].forEach(id=>$(id).disabled=b);
   $('delbox').disabled=b||boxes.length<2;
   if(b) stopCuePlay();
 }
@@ -261,10 +309,12 @@ function renderBoxes(){
   const lay=$('rois');lay.innerHTML='';
   boxes.forEach((b,i)=>{
     const d=document.createElement('div');
-    d.className='rb'+(i===active?' act':'')+(edit?' edit':'');
+    const nmOn=$('namemode').checked,isN=nmOn&&b.role==='name';
+    d.className='rb'+(i===active?' act':'')+(edit?' edit':'')+(isN?' nm':'');
     Object.assign(d.style,{left:b.x+'%',top:b.y+'%',width:b.w+'%',height:b.h+'%'});
-    const tg=document.createElement('span');tg.className='rtag';tg.textContent=boxes.length>1?String(i+1):'';
-    if(boxes.length>1) d.append(tg);
+    const tg=document.createElement('span');tg.className='rtag';
+    tg.textContent=isN?'ชื่อ':String(i+1);
+    if(nmOn||boxes.length>1) d.append(tg);
     if(edit){
       d.onpointerdown=e=>startDrag(e,i,'move',d);
       if(i===active){const h=document.createElement('div');h.className='rh';h.onpointerdown=e=>startDrag(e,i,'size',d);d.append(h);}
@@ -272,10 +322,30 @@ function renderBoxes(){
     lay.append(d);
   });
   const ch=$('chips');ch.innerHTML='';
-  boxes.forEach((b,i)=>{const c=document.createElement('button');c.className='chip'+(i===active?' on':'');c.textContent=String(i+1);c.onclick=()=>setActive(i);ch.append(c);});
+  boxes.forEach((b,i)=>{const c=document.createElement('button');c.className='chip'+(i===active?' on':'');c.textContent=String(i+1)+($('namemode').checked&&b.role==='name'?' ชื่อ':'');c.onclick=()=>setActive(i);ch.append(c);});
   $('delbox').disabled=boxes.length<2||$('go').disabled;
   $('editbox').textContent=edit?'✔ เสร็จ':'✋ ย้าย/ปรับขนาด';
+  $('nmrow').style.display=$('namemode').checked?'flex':'none';
+  $('rolebox').textContent='กรอบที่เลือก: '+(R.role==='name'?'ชื่อ':'คำพูด')+' (กดสลับ)';
 }
+// โหมดมีชื่อตัวละคร: กรอบแบบ role='name' อ่านชื่อ กรอบอื่นอ่านคำพูด (ปิดโหมด = ทุกกรอบเป็นกรอบคำพูด)
+const textBoxList=()=>boxes.filter(b=>!($('namemode').checked&&b.role==='name'));
+$('namemode').onchange=()=>{
+  if($('namemode').checked&&!boxes.some(b=>b.role==='name')){
+    const t=boxes.find(b=>b.role!=='name')||boxes[0];
+    const h=Math.min(10,Math.max(5,t.h*0.5)),y=Math.max(0,t.y-h-3);
+    boxes.push({x:t.x+t.w*0.25,y,w:t.w*0.5,h,role:'name'});edit=true;setActive(boxes.length-1);
+    toast('เพิ่มกรอบชื่อ (สีฟ้า) แล้ว — ลากให้ครอบชื่อตัวละคร แล้วกด ✔ เสร็จ');
+  }else renderBoxes();
+};
+$('rolebox').onclick=()=>{
+  if(R.role==='name') delete R.role;
+  else{
+    if(boxes.filter(b=>b.role!=='name').length<2){toast('ต้องเหลือกรอบคำพูดอย่างน้อย 1 กรอบ');return;}
+    R.role='name';
+  }
+  renderBoxes();
+};
 function roi(){renderBoxes();}
 // ย้าย/ปรับขนาดกรอบ: แตะกรอบที่ยังไม่ได้เลือกเพื่อเลือก → ลากตัวกรอบเพื่อย้าย ลากมุมเพื่อปรับขนาด
 function startDrag(e,i,kind,el){
@@ -694,7 +764,7 @@ async function aiRefine(list,lang,step,p){
     if(stopFlag) break;
     await seek(Math.min(Math.max(q.start,q.end-step*1.5),Math.max(0,v.duration-0.05)));
     let txt;
-    try{txt=cleanAI(await aiRead(frameJpeg(boxes[(q.bx||1)-1]||R),lang));}
+    try{const tb=textBoxList();txt=cleanAI(await aiRead(frameJpeg(tb[(q.bx||1)-1]||tb[0]||R),lang));}
     catch(err){log('AI ผิดพลาด: '+(err.message||err)+' — ใช้ผลจาก OCR ในเครื่องแทน');return;}
     if(txt==='') drop.add(q); else q.text=txt;
     done++;p.value=done/list.length;
@@ -713,7 +783,7 @@ async function aiRefine(list,lang,step,p){
 $('test').onclick=async()=>{
   setBusy(true);$('stop').disabled=true;log('กำลังทดสอบเฟรมนี้…');
   try{
-    const lang=$('lang').value,ai=$('engine').value==='ai',nb=boxes.length;
+    const lang=$('lang').value,ai=$('engine').value==='ai',nb=boxes.length,nmOn=$('namemode').checked,isN=k=>nmOn&&boxes[k].role==='name';
     const worker=ai?null:await getWorker(lang);
     const order=boxes.map((b,k)=>k).filter(k=>k!==active).concat(active);   // กรอบที่เลือกอยู่ไว้ท้ายสุด ภาพตัวอย่างด้านล่างจะเป็นของกรอบนั้น
     const res={};
@@ -722,10 +792,10 @@ $('test').onclick=async()=>{
       const b=boxes[k],{c,x,sx,sy,sw,sh}=setupCanvas(b);
       x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
       if(ai){if(k===active) showDbg(c);res[k]=cleanAI(await aiRead(frameJpeg(b),lang));}   // ภาพที่ส่งให้ AI (สีเต็ม)
-      else res[k]=await readFrame(worker,c,x,$('mode').value,lang.includes('tha'),+$('conf').value||0);
+      else res[k]=await readFrame(worker,c,x,isN(k)?$('nmmode').value:$('mode').value,lang.includes('tha'),isN(k)?Math.min(+$('conf').value||0,30):(+$('conf').value||0));
     }
     const empty=ai?'(ไม่พบซับ — ลองลากกรอบใหม่)':'(ไม่พบข้อความ — ดูภาพด้านล่างว่ากรอบ/โหมดถูกไหม'+($('mode').value==='outline'?COLOR_HINT:'')+')';
-    log((ai?'AI อ่านได้: ':'ผลที่อ่านได้: ')+boxes.map((b,k)=>(nb>1?'กรอบ '+(k+1)+': ':'')+(res[k]||empty)).join(' | '));
+    log((ai?'AI อ่านได้: ':'ผลที่อ่านได้: ')+boxes.map((b,k)=>(isN(k)?'ชื่อ: ':(nb>1?'กรอบ '+(k+1)+': ':''))+(res[k]||empty)).join(' | '));
   }catch(err){log('ทดสอบไม่สำเร็จ: '+(err.message||err));if($('engine').value!=='ai')await dropWorker();}
   setBusy(false);$('stop').disabled=true;
 };
@@ -735,6 +805,8 @@ $('addcue').onclick=async()=>{
   const lang=$('lang').value,th=lang.includes('tha'),mode=$('mode').value,typing=$('typing').checked,engine=$('engine').value;
   const conf=+$('conf').value||0,step=STEP_MS/1000,dur=v.duration,t0=v.currentTime,MAXSPAN=30;
   if(engine==='ai'&&!$('apikey').value.trim()){needKey('โหมด AI ต้องใช้ API key — ใส่ตรงนี้ก่อน');return;}
+  const nmOn=$('namemode').checked;
+  if(nmOn&&boxes[active].role==='name'){toast('เลือกกรอบคำพูดก่อน (กรอบที่เลือกอยู่คือกรอบชื่อ)');return;}
   stopFlag=false;setBusy(true);v.pause();
   try{
     log('กำลังอ่านเฟรมนี้…');
@@ -770,7 +842,18 @@ $('addcue').onclick=async()=>{
           log('หาช่วงเวลา… ← '+fmt(t).slice(0,8));
         }
       }else end=Math.min(dur,t0+2);   // OCR ในเครื่องอ่านไม่ออก หาช่วงเวลาอัตโนมัติไม่ได้ → ตั้ง 2 วินาทีให้แก้เอง
-      const nq={start,end,text,sel:false};if(boxes.length>1) nq.bx=active+1;
+      const nq={start,end,text,sel:false};
+      const tb=textBoxList();if(tb.length>1) nq.bx=tb.indexOf(boxes[active])+1;
+      if(nmOn){                                            // โหมดมีชื่อตัวละคร: อ่านชื่อจากกรอบชื่อที่จับคู่กัน
+        const nbs=boxes.filter(b=>b.role==='name');let nmText='';
+        if(nbs.length){
+          await seek(t0);
+          const o=setupCanvas(nbs[Math.min(Math.max(0,tb.indexOf(boxes[active])),nbs.length-1)]);
+          o.x.drawImage(v,o.sx,o.sy,o.sw,o.sh,0,0,o.c.width,o.c.height);
+          nmText=await readFrame(worker,o.c,o.x,$('nmmode').value,th,Math.min(conf,30));
+        }
+        nq.spk=nmText.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');nq.nmTop=true;
+      }
       const over=cues.find(q=>q.start<nq.end&&q.end>nq.start&&(q.bx||0)===(nq.bx||0));
       cues.push(nq);cues.sort((a,b)=>a.start-b.start);lastAdded=nq;render();
       log('เพิ่มแล้ว '+fmtEdit(start)+' → '+fmtEdit(end)+(local0?'':' (หาช่วงเวลาอัตโนมัติไม่ได้ ตั้งไว้ 2 วินาที ปรับในรายการได้)')
@@ -1039,12 +1122,46 @@ $('addaud').onclick=async()=>{
 };
 
 /* ---------- สแกนทั้งวิดีโอ ---------- */
+/* ---------- ชื่อตัวละคร: จับคู่ชื่อกับกล่องคำพูด ---------- */
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m) return n;if(!n) return m;
+  let pr=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++) c[j]=Math.min(pr[j]+1,c[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=c;}
+  return pr[n];
+}
+const cleanName=t=>(t||'').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'').trim();
+// ชื่อของแต่ละกล่อง = ชื่อที่อ่านได้บ่อยที่สุดในช่วงเวลาของกล่อง (จากกรอบชื่อที่จับคู่) จากนั้นรวมชื่อที่สะกดคล้ายกันซึ่งพบน้อยกว่ามาก (เช่น Sophla → Sophia)
+function assignNames(list,textIdx,nameIdx,samples){
+  for(const q of list){
+    const nk=nameIdx[Math.min(Math.max(0,textIdx.indexOf(q._k)),nameIdx.length-1)];
+    const votes=new Map();
+    for(const s of samples[nk]){
+      if(!s.txt||s.t<q.start-1e-9||s.t>=q.end-1e-9) continue;
+      const raw=cleanName(s.txt),key=norm(raw);if(!key) continue;
+      const v=votes.get(key)||{n:0,raws:new Map()};v.n++;v.raws.set(raw,(v.raws.get(raw)||0)+1);votes.set(key,v);
+    }
+    let best=null;for(const v of votes.values()) if(!best||v.n>best.n) best=v;
+    q._nm=best?[...best.raws.entries()].sort((a,b)=>b[1]-a[1])[0][0]:'';
+  }
+  const freq=new Map();list.forEach(q=>{if(q._nm) freq.set(q._nm,(freq.get(q._nm)||0)+1);});
+  const canon=[],map=new Map();
+  for(const [nm,n] of [...freq.entries()].sort((a,b)=>b[1]-a[1])){
+    const kn=norm(nm),thr=kn.length<=4?0:kn.length<=7?1:2;       // ชื่อสั้นไม่รวม (กัน Anna/Anne)
+    const hit=canon.find(c=>lev(norm(c.nm),kn)<=thr&&n<=0.34*c.n);
+    if(hit) map.set(nm,hit.nm);else{canon.push({nm,n});map.set(nm,nm);}
+  }
+  list.forEach(q=>{q.spk=q._nm?map.get(q._nm):'';q.nmTop=true;delete q._nm;delete q._k;});
+}
+
 $('go').onclick=async()=>{
   if($('src').value==='audio'){await goAudio();return;}
   if($('engine').value==='ai'&&!$('apikey').value.trim()){needKey('โหมด "OCR + AI ตรวจแก้" ต้องใช้ API key — ใส่ตรงนี้ก่อน');return;}
+  if($('namemode').checked&&(!boxes.some(b=>b.role==='name')||!boxes.some(b=>b.role!=='name'))){
+    log('โหมดมีชื่อตัวละครต้องมีทั้งกรอบชื่อ (สีฟ้า) และกรอบคำพูดอย่างน้อยอย่างละ 1 กรอบ');return;
+  }
   stopFlag=false;cues=[];trash.length=0;setBusy(true);v.pause();$('out').style.display='none';
   const lang=$('lang').value,step=STEP_MS/1000,dur=v.duration,th=lang.includes('tha');
-  const engine=$('engine').value,mode=$('mode').value,typing=$('typing').checked;
+  const engine=$('engine').value,mode=$('mode').value,typing=$('typing').checked,nmOn=$('namemode').checked,nmMode=$('nmmode').value;
   const conf=engine==='ai'?Math.min(+$('conf').value||0,30):(+$('conf').value||0);   // โหมด AI: จับหยาบๆ ก่อน แล้วให้ AI คัดทีหลัง
   const p=$('p');p.style.display='block';p.value=0;
   log('กำลังโหลดตัว OCR…');
@@ -1067,9 +1184,9 @@ $('go').onclick=async()=>{
         const sig=signature(o.c,o.sg);
         let txt;
         if(sameSig(sig,o.lastSig)){txt=o.lastTxt;skipped++;}
-        else{txt=await readFrame(worker,o.c,o.x,mode,th,conf);o.lastSig=sig;o.lastTxt=txt;}
+        else{const isN=nmOn&&boxes[k].role==='name';txt=await readFrame(worker,o.c,o.x,isN?nmMode:mode,th,isN?Math.min(conf,30):conf);o.lastSig=sig;o.lastTxt=txt;}
         samples[k].push({t,txt});
-        if(txt) got.push((nb>1?(k+1)+': ':'')+txt);
+        if(txt) got.push((nmOn&&boxes[k].role==='name'?'ชื่อ: ':(nb>1?(k+1)+': ':''))+txt);
       }
       p.value=t/dur;
       log(`สแกน ${fmt(t).slice(0,8)} / ${fmt(dur).slice(0,8)}${got.length?'  · '+got.join(' | ').slice(0,60):''}${skipped?`  (ข้ามเฟรมซ้ำ ${skipped})`:''}`);
@@ -1081,7 +1198,10 @@ $('go').onclick=async()=>{
   // รวมเฟรมที่ข้อความต่อเนื่องกัน แยกตามกรอบ แล้วนำทุกกรอบมารวมกัน
   // (ซับที่ขึ้นพร้อมกันในคนละกรอบ = คนละกล่อง เวลาซ้อนกันได้)
   const all=[];
+  const nameIdx=nmOn?boxes.map((b,k)=>k).filter(k=>boxes[k].role==='name'):[];
+  const textIdx=boxes.map((b,k)=>k).filter(k=>!nameIdx.includes(k));
   samples.forEach((smp,k)=>{
+    if(nameIdx.includes(k)) return;                   // กรอบชื่อไม่สร้างกล่องผลลัพธ์ ใช้ตอนใส่ชื่อให้กล่องคำพูด
     const list=[];let prev=null;
     for(const s of smp){
       const end=s.t+step;
@@ -1105,13 +1225,15 @@ $('go').onclick=async()=>{
       }else merged.push(q);
     }
     merged.filter(q=>Math.min(q.end,dur)-q.start>=MIN_CUE_MS/1000-1e-6).forEach(q=>{
-      q.end=Math.min(q.end,dur);delete q.misses;if(nb>1)q.bx=k+1;all.push(q);
+      q.end=Math.min(q.end,dur);delete q.misses;if(textIdx.length>1)q.bx=textIdx.indexOf(k)+1;if(nmOn)q._k=k;all.push(q);
     });
   });
+  if(nmOn) assignNames(all,textIdx,nameIdx,samples);
   cues=all.sort((a,b)=>a.start-b.start||(a.bx||0)-(b.bx||0));
   if(engine==='ai'&&cues.length&&!stopFlag){log('พบ '+cues.length+' ข้อความ · กำลังส่งให้ AI ตรวจ…');await aiRefine(cues,lang,step,p);}
+  if(nmOn&&cues.some(q=>q.spk)&&$('nmfmt').value==='none') $('nmfmt').value='colon';   // มีชื่อตัวละครแล้ว ตั้งให้ใส่ชื่อใน .srt (เปลี่ยนได้)
   p.style.display='none';setBusy(false);$('stop').disabled=true;
-  log((stopFlag?`หยุดแล้ว พบ ${cues.length} ข้อความ`:`เสร็จแล้ว พบ ${cues.length} ข้อความ`)+(!cues.length&&mode==='outline'?COLOR_HINT:''));
+  log((stopFlag?`หยุดแล้ว พบ ${cues.length} ข้อความ`:`เสร็จแล้ว พบ ${cues.length} ข้อความ`)+(nmOn?' · ใส่ชื่อตัวละครให้แล้ว ตรวจ/แก้ในช่องชื่อเหนือข้อความ':'')+(!cues.length&&mode==='outline'?COLOR_HINT:''));
   render();
 };
 $('stop').onclick=()=>{stopFlag=true};
@@ -1329,7 +1451,7 @@ function splitCue(q,ta,keepTime){
   const before={text:q.text,end:q.end,tr:q.tr,hasTr:'tr' in q};
   // keepTime: สองกล่องใช้ช่วงเวลาเดียวกัน (ซับสองคนที่ขึ้นพร้อมกัน) / ไม่งั้นแบ่งเวลาตามสัดส่วนความยาว
   const cut=keepTime?q.end:q.start+(q.end-q.start)*a.length/(a.length+b.length);
-  const nq={start:keepTime?q.start:cut,end:q.end,text:b,sel:q.sel};if(q.spk!==undefined) nq.spk=q.spk;if(q.bx!==undefined) nq.bx=q.bx;
+  const nq={start:keepTime?q.start:cut,end:q.end,text:b,sel:q.sel};if(q.spk!==undefined) nq.spk=q.spk;if(q.bx!==undefined) nq.bx=q.bx;if(q.nmTop) nq.nmTop=true;
   q.end=cut;q.text=a;delete q.tr;
   cues.splice(cues.indexOf(q)+1,0,nq);lastAdded=nq;
   pushUndo('แยกกล่อง',async()=>{
@@ -1347,7 +1469,7 @@ function insertAfter(q){
   const i=cues.indexOf(q),nx=cues[i+1],st=q.end;
   let en=st+2;if(nx&&nx.start>st) en=Math.min(en,nx.start);
   if(v.duration) en=Math.min(en,v.duration);
-  const nq={start:st,end:en>st?en:st+1,text:'',sel:false};
+  const nq={start:st,end:en>st?en:st+1,text:'',sel:false};if(q.nmTop){nq.spk='';nq.nmTop=true;}
   cues.splice(i+1,0,nq);lastAdded=nq;render();
 }
 function mergeNext(q){
@@ -1372,6 +1494,7 @@ function updateTrUi(){
   const n=cues.filter(q=>q.sel).length;
   if(!trBusy) $('trbtn').textContent='แปลข้อความที่เลือก ('+n+')';
   $('selall').checked=cues.length>0&&n===cues.length;
+  $('nmfmtrow').style.display=cues.some(q=>(q.spk||'').trim())?'flex':'none';
   const has=cues.some(q=>q.tr);
   $('dltr').style.display=$('dlbi').style.display=has?'inline-block':'none';
 }
@@ -1401,6 +1524,25 @@ function render(){
       timeInput(q,'start'),nowBtn('start'),document.createTextNode('→'),timeInput(q,'end'),nowBtn('end'));
     const body=document.createElement('div');body.className='body';
     const ta=document.createElement('textarea');ta.value=q.text;ta.oninput=()=>q.text=ta.value;
+    if(q.nmTop){                                         // โหมดมีชื่อตัวละคร: ชื่ออยู่เหนือข้อความ
+      const ni=document.createElement('input');ni.className='nmin';ni.placeholder='ชื่อตัวละคร';ni.value=q.spk||'';
+      let oldNm=q.spk||'';
+      ni.onchange=async()=>{
+        const nv=ni.value.trim(),ov=oldNm;
+        if(nv===ov) return;
+        const others=ov?cues.filter(c=>c!==q&&c.nmTop&&(c.spk||'')===ov):[];
+        let all=false;
+        if(others.length){
+          const k=await askChoice('เปลี่ยนชื่อ "'+ov+'" เป็น "'+nv+'"','มีอีก '+others.length+' กล่องที่ใช้ชื่อ "'+ov+'" จะเปลี่ยนตามด้วยไหม?',
+            [{key:'one',label:'เฉพาะกล่องนี้'},{key:'all',label:'ทุกกล่อง ('+(others.length+1)+')'}]);
+          if(!k){ni.value=ov;return;}
+          all=k==='all';
+        }
+        q.spk=nv;oldNm=nv;
+        if(all){others.forEach(c=>{c.spk=nv;});render();}
+      };
+      body.append(ni);
+    }
     body.append(ta);
     if(q.tr!==undefined){
       const tr=document.createElement('textarea');tr.value=q.tr;tr.oninput=()=>{q.tr=tr.value;};
@@ -1408,7 +1550,7 @@ function render(){
     }
     const tools=document.createElement('div');tools.className='tools';
     if(q.bx){const tg=document.createElement('span');tg.className='bxtag';tg.textContent='กรอบ '+q.bx;tools.append(tg);}
-    if(q.spk!==undefined){
+    if(q.spk!==undefined&&!q.nmTop){
       const si=document.createElement('input');si.className='spk';si.placeholder='ผู้พูด';si.value=q.spk;si.oninput=()=>{q.spk=si.value;};tools.append(si);
     }
     const lb=miniBtn(playingCue===q?'⏹ หยุด':'🔊 ฟัง','ฟังเสียงช่วงเวลานี้จากวิดีโอ (ไม่เลื่อนหน้าจอ)',()=>playCue(q,lb));
@@ -1493,9 +1635,17 @@ function save(text,mime,ext,base){
 }
 const srtOf=f=>cues.map(q=>[q,f(q)]).filter(x=>x[1].trim())
   .map((x,i)=>`${i+1}\n${fmt(x[0].start)} --> ${fmt(x[0].end)}\n${x[1].trim()}\n`).join('\n');
-$('dl').onclick=()=>save(srtOf(q=>q.text),'application/x-subrip','.srt');
-$('dltr').onclick=()=>save(srtOf(q=>q.tr||q.text),'application/x-subrip','.translated.srt');
-$('dlbi').onclick=()=>save(srtOf(q=>q.text.trim()+(q.tr?'\n'+q.tr.trim():'')),'application/x-subrip','.bilingual.srt');
+// ใส่ชื่อตัวละครตามรูปแบบที่เลือก (ใช้กับไฟล์ .srt ทั้ง 3 แบบ) ชื่อไม่ถูกแปล
+function named(q,body){
+  const n=(q.spk||'').trim(),f=$('nmfmt').value;
+  if(!n||f==='none') return body;
+  if(f==='line') return n+'\n'+body;
+  if(f==='bracket') return '['+n+'] '+body;
+  return n+': '+body;
+}
+$('dl').onclick=()=>save(srtOf(q=>named(q,q.text.trim())),'application/x-subrip','.srt');
+$('dltr').onclick=()=>save(srtOf(q=>named(q,(q.tr||q.text).trim())),'application/x-subrip','.translated.srt');
+$('dlbi').onclick=()=>save(srtOf(q=>named(q,q.text.trim()+(q.tr?'\n'+q.tr.trim():''))),'application/x-subrip','.bilingual.srt');
 // .txt: [เวลาเริ่ม --> เวลาจบ] ข้อความ  (ถ้ามีคำแปลจะขึ้นบรรทัดถัดไปด้วย → )
 $('dltxt').onclick=()=>{
   const one=x=>x.trim().replace(/\s*\n\s*/g,' ');
@@ -1507,7 +1657,7 @@ $('dltxt').onclick=()=>{
 // เก็บ: ผลลัพธ์ คำแปล ถังขยะ กรอบสแกน และตัวเลือกต่างๆ  ไม่เก็บ API key และไม่เก็บตัวไฟล์วิดีโอ (ต้องเลือกไฟล์เดิมใหม่)
 const PJ='v2srt_proj_',AUTOSAVE_MS=3000,MAX_PROJECTS=10;
 let projId=null,lastSavedSig='';
-const settingIds=['src','lang','mode','conf','typing','engine','alang','aeng','wsize','wsplit','aspk','tlang','textra','trfaith','trskip','prov','model'];
+const settingIds=['src','lang','mode','conf','typing','engine','alang','aeng','wsize','wsplit','aspk','tlang','textra','trfaith','trskip','prov','model','namemode','nmmode','nmfmt'];
 const computeId=()=>curFile?'f:'+curFile.name+':'+curFile.size:'n:'+name;
 function snapshot(){
   const st={};
@@ -1552,7 +1702,7 @@ function restoreProject(d){
   }
   $('src').onchange();$('aeng').onchange();aiStatus();     // ไม่เรียก mode/engine/prov.onchange เพราะจะรีเซ็ตค่าที่เพิ่งกู้คืน
   boxes.length=0;
-  (d.boxes&&d.boxes.length?d.boxes:[{x:0,y:70,w:100,h:30}]).forEach(b=>boxes.push({x:+b.x||0,y:+b.y||0,w:+b.w||100,h:+b.h||30}));
+  (d.boxes&&d.boxes.length?d.boxes:[{x:0,y:70,w:100,h:30}]).forEach(b=>{const o={x:+b.x||0,y:+b.y||0,w:+b.w||100,h:+b.h||30};if(b.role==='name') o.role='name';boxes.push(o);});
   active=Math.min(Math.max(0,d.active||0),boxes.length-1);R=boxes[active];renderBoxes();
   cues=d.cues.map(q=>({...q}));trash.length=0;(d.trash||[]).forEach(q=>trash.push({q:{...q}}));undoStack.length=0;
   name=d.name||name;projId=d.id||computeId();
@@ -1620,6 +1770,284 @@ setTimeout(()=>{                                              // เปิดห
   const x=document.createElement('button');x.className='g';x.textContent='ปิด';x.onclick=()=>bar.remove();
   bar.append(t,go,all,x);document.body.append(bar);
 },400);
+
+/* ---------- วิธีใช้ / อธิบายการตั้งค่า ---------- */
+// เขียนข้อความด้วย: บรรทัดขึ้นต้น "## " = หัวข้อย่อย, "• " = รายการ, บรรทัดว่าง = เว้นระยะ
+const HELP=[
+{key:'start',tab:'เริ่มต้น',items:[
+{id:'what',h:'เครื่องมือนี้ทำอะไร',b:`ดึงข้อความจากวิดีโอออกมาเป็นไฟล์ซับ (.srt) ได้ 2 แบบ
+• อ่านซับที่ฝังในภาพ (OCR) — วิดีโอที่มีตัวหนังสือซับติดอยู่ในภาพอยู่แล้ว
+• ถอดเสียงพูด — วิดีโอที่ไม่มีซับ ให้เครื่องฟังเสียงแล้วพิมพ์ให้
+
+จากนั้นแก้ข้อความและเวลา แปลด้วย AI (ไม่บังคับ) แล้วดาวน์โหลดเป็น .srt หรือ .txt
+
+ทุกอย่างประมวลผลในเบราว์เซอร์ของคุณ วิดีโอไม่ถูกอัปโหลดไปไหน ยกเว้นเมื่อคุณเลือกใช้ AI ซึ่งจะส่งภาพกรอบซับ เสียง หรือข้อความไปยังผู้ให้บริการที่เลือก ด้วยคีย์ของคุณเอง`},
+{id:'ocr',h:'ขั้นตอน: วิดีโอที่มีซับฝังในภาพ',b:`1. กด "เลือกไฟล์" ด้านบน เลือกวิดีโอ
+2. เลื่อนวิดีโอ (แถบใต้วิดีโอ, ปุ่ม −1s/+1s) ไปจุดที่ซับขึ้นเต็มประโยค
+3. กด "ลากเลือกพื้นที่ซับ" แล้วลากกรอบบนวิดีโอให้ครอบบรรทัดซับ ยิ่งแคบ ขยะยิ่งน้อย
+4. เลือก "ปรับภาพก่อนอ่าน" ให้ตรงกับสีซับ (ดูหัวข้อ ⚙ ตั้งค่า)
+5. กด "ทดสอบเฟรมนี้" ดู "ภาพที่ OCR เห็น" ถ้าเห็นตัวหนังสือสีดำบนพื้นขาวชัดๆ แปลว่าตั้งค่าถูกแล้ว
+6. กด "เริ่มสแกน" แล้วรอ (วิดีโอยาวใช้เวลานาน)
+7. ตรวจและแก้ผลลัพธ์ที่ขึ้นด้านล่าง
+
+ถ้ายังไม่เจอข้อความเลย ดูหัวข้อ 🛟 แก้ปัญหา`},
+{id:'audio',h:'ขั้นตอน: วิดีโอที่ไม่มีซับ (ถอดเสียง)',b:`1. เลือกไฟล์วิดีโอ
+2. ที่ "แหล่งข้อมูล" เลือก "ถอดเสียงพูดจากวิดีโอ (ไม่มีซับ)"
+3. เลือก "ภาษาในเสียง" ให้ตรงกับภาษาที่คนในคลิปพูด
+4. เลือก "วิธีถอดเสียง": Whisper ในเครื่อง (ฟรี แต่ช้า) หรือ Gemini (เร็ว ต้องใช้คีย์)
+5. กด "เริ่มถอดเสียง"
+6. กดปุ่ม 🔊 ฟัง ในแต่ละกล่องเพื่อเทียบกับเสียงจริง แล้วแก้ที่ผิด
+
+ประโยคที่ตกหล่น: ใช้แถว "ถอดเสียงเฉพาะช่วง" ใส่เวลาจาก-ถึง แล้วกด "＋ ถอดช่วงนี้แล้วเพิ่ม"`},
+{id:'after',h:'ได้ผลลัพธ์แล้วทำอะไรต่อ',b:`• แก้ข้อความในช่องได้เลย แก้เวลาในช่องเวลา
+• กด 🔊 ฟัง เพื่อฟังเสียงตรงช่วงนั้น ตรวจว่าตรงกับที่พูดไหม
+• ติ๊กกล่องที่ต้องการ แล้วกด "แปลข้อความที่เลือก" เพื่อแปลด้วย AI (ต้องตั้งค่า AI ก่อน)
+• กด "ดาวน์โหลด .srt" เพื่อเอาไปใช้กับวิดีโอ หรือ .txt เพื่ออ่านเฉยๆ
+• กด 💾 บันทึกงาน เก็บไว้กลับมาแก้ต่อ (ระบบบันทึกอัตโนมัติให้อยู่แล้ว)
+
+ดูปุ่มทั้งหมดในผลลัพธ์ที่หัวข้อ 🧰 ผลลัพธ์`},
+{id:'srt',h:'มีไฟล์ซับอยู่แล้ว (.srt / .vtt)',b:`ใช้ช่อง "นำเข้าซับที่มีอยู่แล้ว" ใกล้ด้านบน เลือกไฟล์ .srt, .vtt หรือ .txt ที่ส่งออกจากที่นี่ แล้วไฟล์จะเข้ามาเป็นกล่องผลลัพธ์ ให้แก้ แปล ฟังเสียง หรือส่งออกใหม่ได้ ถ้าเลือกวิดีโอไว้ด้วย จะกด 🔊 ฟัง หรือ ▶ ไปดูตรงเวลานั้นได้
+
+ถ้ามีผลลัพธ์อยู่แล้ว จะถามว่าเพิ่มต่อท้ายหรือแทนที่ทั้งหมด และกด ↩ ย้อนกลับได้`},
+{id:'tips',h:'คำแนะนำสั้นๆ ก่อนเริ่ม',b:`• ทดสอบเฟรมก่อนสแกนจริงเสมอ ประหยัดเวลาไปได้มาก
+• กรอบแคบพอดีบรรทัดซับ ดีกว่ากรอบใหญ่
+• ซับขึ้นตัวหนังสือสีอะไร ให้เลือกโหมดให้ตรงสี
+• ไม่ต้องกลัวผิด: ลบมีถามก่อนและมีถังขยะ รวม/แยกมี ↩ ย้อนกลับ และงานบันทึกอัตโนมัติ
+• ไม่รู้ว่าช่องไหนคืออะไร กดปุ่ม ⓘ ข้างช่องนั้นได้เลย`}
+]},
+{key:'settings',tab:'ตั้งค่า',items:[
+{id:'src',h:'แหล่งข้อมูล',b:`เลือกว่าจะดึงข้อความจากอะไร
+• อ่านซับที่ฝังในภาพ (OCR) — ใช้เมื่อมีตัวหนังสือซับอยู่ในภาพ
+• ถอดเสียงพูดจากวิดีโอ — ใช้เมื่อไม่มีซับ
+
+เมื่อสลับ ตัวเลือกที่ไม่เกี่ยวข้องจะถูกซ่อน`},
+{id:'boxes',h:'กรอบสแกน (กรอบสีแดง/เหลืองบนวิดีโอ)',b:`บอกเครื่องว่าให้อ่านตัวหนังสือตรงส่วนไหนของภาพ
+• ลากเลือกพื้นที่ซับ — ลากวาดกรอบใหม่ทับกรอบที่เลือกอยู่ (ต้องหยุดวิดีโอตรงเฟรมที่มีซับ)
+• รีเซ็ตกรอบ — กลับเป็นแถบล่าง 30% ของภาพ
+• ＋ เพิ่มกรอบ — ใช้เมื่อซับขึ้นพร้อมกันหลายตำแหน่ง (เช่น คนละตัวละคร) หนึ่งกรอบต่อหนึ่งตำแหน่ง ผลลัพธ์จะแยกกล่อง เวลาซ้อนกันได้ มีป้าย "กรอบ N"
+• ✋ ย้าย/ปรับขนาด — แตะกรอบเพื่อเลือก ลากตัวกรอบเพื่อย้าย ลากมุมสีแดงล่างขวาเพื่อปรับขนาด กด "✔ เสร็จ" เมื่อเสร็จ (ระหว่างนี้ลากบนกรอบจะไม่เลื่อนหน้าจอ)
+• 🗑 ลบกรอบนี้ — ลบกรอบที่เลือกอยู่ (ต้องเหลืออย่างน้อย 1)
+• ปุ่มเลข 1, 2, 3… — เลือกกรอบที่จะทำงานด้วย
+
+ยิ่งมีหลายกรอบ สแกนยิ่งช้า (กรอบละหนึ่งรอบ)`},
+{id:'namemode',h:'โหมดมีชื่อตัวละคร (ชื่อผู้พูดเหนือบรรทัดคำพูด)',b:`ใช้กับวิดีโอแบบนิยายภาพ/เกมที่ขึ้นชื่อผู้พูดเหนือบรรทัดคำพูด (เช่น "Sophia" แล้วตามด้วยคำพูดด้านล่าง) ผลลัพธ์จะเป็นข้อความคำพูด โดยมีชื่อตัวละครอยู่เหนือข้อความในกล่องนั้น
+## วิธีตั้ง
+1. ติ๊ก "โหมดมีชื่อตัวละคร" ระบบจะเพิ่ม "กรอบชื่อ" (สีฟ้า) ให้หนึ่งกรอบ
+2. ลากกรอบชื่อให้ครอบเฉพาะชื่อตัวละคร (ไม่เอาเส้นตกแต่ง) ส่วนกรอบเดิมครอบบรรทัดคำพูด ใช้ ✋ ย้าย/ปรับขนาด
+3. "โหมดภาพของกรอบชื่อ" ตั้งแยกจากคำพูดได้ เพราะชื่อมักคนละสีกับคำพูด (เช่น ชื่อสีทอง คำพูดสีขาว) ค่าเริ่มต้นคือ "ตัวอักษรมีสี/โปร่งแสง"
+4. ปุ่ม "กรอบที่เลือก: …" สลับว่ากรอบที่เลือกอยู่เป็นกรอบชื่อหรือกรอบคำพูด
+5. กด "ทดสอบเฟรมนี้" ควรเห็น "ชื่อ: Sophia | กรอบ …: คำพูด" แล้วค่อยสแกน
+## ผลลัพธ์
+• มีแต่กรอบคำพูดที่เป็นกล่องผลลัพธ์ ชื่อจะอยู่ในช่องชื่อเหนือข้อความ
+• ชื่อของแต่ละกล่องมาจากการโหวตชื่อที่อ่านได้ตลอดช่วงที่กล่องนั้นขึ้น และรวมชื่อที่สะกดคล้ายแต่พบน้อยกว่ามาก (เช่น Sophla → Sophia) ถ้ายังผิด แก้ที่ช่องชื่อ ระบบจะถามว่าจะแก้ทุกกล่องที่ใช้ชื่อเดิมด้วยไหม
+• มีหลายกรอบคำพูด จะจับคู่กับกรอบชื่อตามลำดับ (มีกรอบชื่อเดียว ใช้กับทุกกรอบคำพูด)
+• ชื่อถูกส่งให้ AI ตอนแปลเป็นบริบท (ช่วยเรื่องสรรพนาม) แต่ไม่ถูกแปล
+• ปิดโหมดนี้ = ทุกกรอบกลับเป็นกรอบคำพูดตามปกติ`},
+{id:'lang',h:'ภาษา (ของซับในภาพ)',b:`บอก OCR ว่าตัวหนังสือในซับเป็นภาษาอะไร
+• อังกฤษ — เร็วและแม่นที่สุด
+• ไทย + อังกฤษ — ซับที่มีทั้งสองภาษา
+• ไทย — ซับไทยล้วน
+
+เลือกให้ตรงกับซับจริง ภาษาไทยช้ากว่าและพลาดง่ายกว่า ถ้าซับเป็นภาษาอื่น (ญี่ปุ่น ฯลฯ) OCR ในเครื่องยังไม่รองรับ แนะนำใช้โหมด "OCR + AI ตรวจแก้" หรือถอดเสียงแทน`},
+{id:'mode',h:'ปรับภาพก่อนอ่าน',b:`ก่อนอ่าน เครื่องจะแต่งภาพให้ตัวหนังสือเป็นสีดำบนพื้นขาว เพื่อให้ OCR อ่านง่าย เลือกโหมดตามสีซับ:
+• ตัวอักษรสีอ่อนมีขอบเข้ม — ซับสีขาว (หรือเกือบขาว) มีขอบดำ วางบนฉากอะไรก็ได้ เป็นค่าเริ่มต้น เหมาะกับซับทั่วไป
+• ตัวอักษรมีสี/โปร่งแสง — ซับสีส้ม เหลือง ม่วง หรือตัวหนังสือจางโปร่งแสง เทียบความสว่างกับพื้นหลังรอบๆ
+• ตัวอักษรสีอ่อน (พื้นหลังเรียบ/กล่องดำ) — ซับขาวบนกล่องดำหรือพื้นมืดเรียบ
+• ตัวอักษรสีเข้ม — ซับสีดำบนพื้นสว่าง
+• ภาพต้นฉบับ — ไม่แต่งภาพ ใช้เมื่อโหมดอื่นทำตัวหนังสือขาดหาย
+
+## วิธีเลือก
+กด "ทดสอบเฟรมนี้" แล้วดู "ภาพที่ OCR เห็น" ตัวหนังสือควรเป็นสีดำ ชัด ครบ บนพื้นขาวสะอาด ถ้าภาพว่างเปล่า หรือเต็มไปด้วยเศษ ให้ลองโหมดอื่น`},
+{id:'conf',h:'ความมั่นใจต่อคำ',b:`OCR ให้คะแนนความมั่นใจของแต่ละคำที่อ่านได้ (0–100) ช่องนี้คือเกณฑ์ขั้นต่ำ คำที่คะแนนต่ำกว่าจะถูกทิ้ง
+• ตัวเลขต่ำ (เช่น 30) — รับคำง่าย ได้ครบขึ้น แต่ขยะเยอะ
+• ตัวเลขสูง (เช่น 70) — เข้ม ขยะน้อย แต่คำดีๆ อาจหาย
+
+ค่าเริ่มต้น 45 สำหรับโหมดมีขอบ/มีสี และ 60 สำหรับโหมดอื่น (ตั้งให้อัตโนมัติเมื่อเปลี่ยนโหมด)
+ถ้าคำถูกหายไปเยอะ ให้ลดลง ถ้ามีขยะเยอะ ให้เพิ่มขึ้น`},
+{id:'typing',h:'ซับค่อยๆ โผล่ทีละตัว (รวมเป็นประโยคเดียว)',b:`• ติ๊กไว้ — ถ้าซับในวิดีโอพิมพ์ทีละตัวอักษร (เช่น "He" → "Hell" → "Hello") เครื่องจะรวมเป็นกล่องเดียว เก็บประโยคที่ครบที่สุด
+• เอาติ๊กออก — ถ้าซับขึ้นทั้งประโยคทีเดียว เพื่อกันการรวมประโยคคนละอันที่ขึ้นต้นคล้ายกัน`},
+{id:'engine',h:'วิธีอ่านข้อความ',b:`• OCR ในเครื่อง (ฟรี) — เครื่องอ่านเองทั้งหมด
+• OCR + AI ตรวจแก้ — OCR หาก่อนว่าซับขึ้นช่วงไหน (ลดเกณฑ์ให้จับง่ายขึ้น) แล้วส่งภาพกรอบซับ ข้อความละ 1 ภาพ ให้ AI อ่านใหม่ แม่นกว่า ถ้า AI ไม่เห็นซับในภาพ กล่องนั้นจะถูกลบทิ้ง ต้องตั้งค่า AI ก่อน และเสียค่า API ตามจำนวนข้อความ
+
+ถ้า OCR ไม่เจออะไรเลย AI จะไม่ถูกเรียก (ต้องแก้ที่กรอบ/โหมดก่อน)`},
+{id:'ai',h:'ตั้งค่า AI (ผู้ให้บริการ / โมเดล / API key)',b:`ใช้กับ 2 อย่าง: แปลข้อความ และโหมดสแกน "OCR + AI ตรวจแก้" (ถอดเสียงด้วย Gemini ก็ใช้ด้วย) ตั้งครั้งเดียว ใช้ได้ทุกที่
+• ผู้ให้บริการ — Claude (Anthropic), Gemini (Google), Grok (xAI)
+• โมเดล — ค่าเริ่มต้นเป็นรุ่นเล็กราคาถูก ถ้าขึ้นว่าไม่พบโมเดล ให้ดูชื่อล่าสุดจากเว็บของผู้ให้บริการแล้วพิมพ์แก้
+• API key — ได้จากเว็บของผู้ให้บริการ (Claude: console.anthropic.com, Gemini: aistudio.google.com, Grok: console.x.ai) ต้องมีบัญชีและอาจต้องผูกบัตร ค่าใช้จ่ายคิดตามบัญชีของคุณ
+• จำคีย์ไว้ในเบราว์เซอร์นี้ — ติ๊กถ้าไม่อยากใส่ใหม่ทุกครั้ง คีย์จะเก็บในเครื่องนี้เท่านั้น
+• ทดสอบการเชื่อมต่อ — กดเช็กว่าคีย์และโมเดลใช้ได้
+
+## ข้อจำกัด
+• Claude และ Grok ถอดเสียงไม่ได้ (ใช้ Gemini หรือ Whisper)
+• Grok อาจถูกเบราว์เซอร์บล็อก ถ้าเชื่อมต่อไม่ได้ ให้ใช้ Claude หรือ Gemini
+• อย่าแชร์ไฟล์หรือภาพหน้าจอที่เห็นคีย์`},
+{id:'alang',h:'ภาษาในเสียง (โหมดถอดเสียง)',b:`ภาษาที่คนในคลิปพูด เลือกให้ตรงจะแม่นกว่า "ตรวจจับอัตโนมัติ" ถ้าเลือกอังกฤษ Whisper จะใช้โมเดลเฉพาะภาษาอังกฤษซึ่งแม่นกว่าในขนาดเท่ากัน`},
+{id:'aeng',h:'วิธีถอดเสียง',b:`• Whisper ในเครื่อง (ฟรี) — ถอดในเบราว์เซอร์ ต้องโหลดโมเดลครั้งแรก ช้า อาจนานกว่าความยาววิดีโอ ควรเสียบชาร์จและเปิดหน้านี้ไว้
+• AI: Gemini — ส่งเสียงเป็นคลิปละ 4 นาทีให้ Gemini เร็วกว่า ต้องใส่คีย์ Gemini และเวลาที่ได้อาจคลาดเคลื่อนมากกว่า Whisper`},
+{id:'wsize',h:'ขนาดโมเดล Whisper',b:`• tiny (~40MB) — เร็วสุด แม่นน้อย
+• base (~75MB) — แนะนำ สมดุลที่สุด
+• small (~250MB) — แม่นกว่า แต่โหลดหนักและช้า (บนมือถือรุ่นเก่าอาจค้าง)`},
+{id:'wsplit',h:'ตัดกล่องตามประโยค/ช่วงเงียบ (Whisper)',b:`ให้ Whisper ตัดกล่องใหม่เมื่อจบประโยคหรือเว้นนานเกิน 0.7 วินาที ช่วยไม่ให้คนละคนที่พูดต่อกันรวมอยู่ในกล่องเดียว แนะนำให้ติ๊กไว้ ถ้าโมเดลไม่รองรับ จะถอยกลับไปใช้แบบเดิมเอง`},
+{id:'aspk',h:'แยกผู้พูด (Gemini เท่านั้น)',b:`ให้ AI ประมาณว่าแต่ละประโยคใครพูด ใส่ป้าย A, B, C… ในช่อง "ผู้พูด" ของกล่อง
+• เป็นการประมาณจากเสียง ไม่ใช่การเทียบลายเสียงจริง เสียงคล้ายกันอาจสลับ
+• ตัวอักษรอาจไม่ตรงกันข้ามคลิป 4 นาที ต้องตรวจเอง
+• ป้ายผู้พูดจะถูกส่งให้ AI ตอนแปลเป็นบริบท (ช่วยเรื่องสรรพนาม/คำลงท้าย) และขึ้นหน้าข้อความในไฟล์ .txt`},
+{id:'range',h:'ถอดเสียงเฉพาะช่วง (เติม/ถอดซ้ำ)',b:`ใส่เวลา "จาก" และ "ถึง" (พิมพ์ เช่น 2:54 หรือกด ⏱ เอาตำแหน่งปัจจุบันของวิดีโอ) แล้วกด "＋ ถอดช่วงนี้แล้วเพิ่ม" ใช้เติมประโยคที่ตกหล่น หรือถอดซ้ำช่วงที่ผิด
+• ช่องว่าง = เริ่มที่ตำแหน่งปัจจุบัน ยาว 10 วินาที
+• ถ้ามีกล่องเดิมซ้อนอยู่ จะถามว่าเก็บไว้หรือแทนที่ (ที่แทนที่ไปอยู่ในถังขยะ และย้อนกลับได้)`},
+{id:'tr',h:'แปลด้วย AI',b:`ติ๊กกล่องที่ต้องการแปล (หรือ "เลือกทั้งหมด") แล้วกด "แปลข้อความที่เลือก"
+• แปลเป็น — ภาษาปลายทาง พิมพ์ภาษาอื่นเองได้
+• ข้ามที่แปลแล้ว — ไม่แปลซ้ำกล่องที่มีคำแปลแล้ว เอาติ๊กออกถ้าอยากแปลใหม่
+• แปลคำหยาบ/ภาษาผู้ใหญ่ตรงตามต้นฉบับ — สั่งให้ AI ไม่เซ็นเซอร์ ไม่ปล่อยเป็นภาษาเดิม บางผู้ให้บริการอาจปฏิเสธบางบรรทัด
+• คำแนะนำเพิ่มเติม — ใส่ชื่อเกม ชื่อตัวละคร เพศ น้ำเสียง เพื่อให้คำแปลสม่ำเสมอ
+
+AI เห็นบรรทัดก่อนหน้า 3 บรรทัดเป็นบริบท คำแปลขึ้นในช่องสีน้ำเงินใต้ต้นฉบับ แก้เองได้`},
+{id:'step',h:'ขั้นสูง: ค่าที่ปรับในโค้ด',b:`ค่าคงที่ต้นสคริปต์ในไฟล์ (ปรับได้ถ้าเข้าใจโค้ด):
+• STEP_MS — สแกนทุกกี่มิลลิวินาที (ค่าเริ่มต้น 250)
+• MIN_CUE_MS — กล่องที่สั้นกว่านี้ถือเป็นขยะ (500)
+• MAX_MISS — ยอมให้อ่านไม่เจอติดกันกี่เฟรมก่อนตัดกล่อง (2)
+• WHITE_MIN, SAT_MAX, DARK_MAX, ADAPT_DELTA — ความเข้มของโหมดมีขอบ/โหมดมีสี (ลด WHITE_MIN หรือ ADAPT_DELTA ถ้าซับจางแล้วหาย)`}
+]},
+{key:'result',tab:'ผลลัพธ์',items:[
+{id:'rowtools',h:'ปุ่มในแต่ละกล่อง',b:`• ติ๊กหน้ากล่อง — เลือกไว้แปลด้วย AI
+• ▶ — เลื่อนไปดูวิดีโอตรงเวลาเริ่มของกล่อง
+• ช่องเวลาเริ่ม/จบ — พิมพ์แก้ได้ (เช่น 2:54 หรือ 00:02:54.250) ปุ่ม ⏱ ข้างช่อง = ตั้งเป็นเวลาปัจจุบันของวิดีโอ
+• 🔊 ฟัง — เล่นเสียงช่วงนั้น (ไม่เลื่อนหน้า เผื่อหัวท้ายนิดหน่อย) กดอีกครั้งเพื่อหยุด
+• ✂ แยก — แยกกล่องที่ตำแหน่งเคอร์เซอร์ในข้อความ (แบ่งเวลาตามความยาว) ถ้าไม่วางเคอร์เซอร์ จะแยกตรงกลาง
+• ⧉ แยกคงเวลา — แยกเหมือนกัน แต่ทั้งสองกล่องใช้ช่วงเวลาเดียวกัน ใช้กับซับสองคนที่ขึ้นพร้อมกัน
+• ＋ แทรกถัดไป — แทรกกล่องว่างต่อจากกล่องนี้ให้พิมพ์เอง
+• ⤵ รวมกับถัดไป — รวมกล่องนี้กับกล่องถัดไป
+• ✕ — ลบกล่อง (ถามก่อน และเข้าถังขยะ)
+• ช่อง "ผู้พูด" และป้าย "กรอบ N" — โผล่เมื่อมีข้อมูลนั้น`},
+{id:'undo',h:'ย้อนกลับ / ถังขยะ',b:`• ปุ่ม ↩ ย้อนกลับ (เหนือรายการ) — ย้อนการรวม แยก นำเข้าไฟล์ และการถอดเสียงช่วง ได้ไล่ย้อนหลังสูงสุด 30 ขั้น ถ้าคุณแก้ข้อความหลังจากนั้น จะถามก่อน
+• 🗑 ถังขยะ — เก็บกล่องที่ลบ (50 รายการล่าสุด) ดูได้ว่าลบอะไรไป กด ↩ กู้คืนได้ ล้างถังขยะต้องกด 2 ครั้ง
+• ถังขยะและประวัติย้อนกลับจะถูกล้างเมื่อสแกนใหม่`},
+{id:'addhere',h:'เติมซับที่ตกหล่น',b:`## โหมดอ่านภาพ
+เลื่อนวิดีโอไปที่ซับที่ตกหล่นให้เห็นเต็มประโยค แล้วกด "＋ เพิ่มซับตรงนี้" เครื่องจะอ่านเฟรมนั้น หาเวลาเริ่ม-จบให้เอง (ย้อนหลัง/ไปข้างหน้า ไม่เกิน 30 วินาที) แล้วแทรกเข้าผลลัพธ์ตามลำดับเวลา
+
+## โหมดถอดเสียง
+ใช้แถว "ถอดเสียงเฉพาะช่วง จาก … ถึง …"`},
+{id:'export',h:'ดาวน์โหลด / ส่งออก',b:`• .srt — ไฟล์ซับมาตรฐาน ใช้กับตัวเล่นวิดีโอส่วนใหญ่ (กล่องว่างจะถูกข้าม)
+• .txt (มีเวลา) — บรรทัดละกล่อง [เวลา --> เวลา] ข้อความ ถ้ามีคำแปลจะขึ้นบรรทัดถัดไป นำเข้ากลับได้
+• .srt คำแปล — ใช้คำแปลแทน (กล่องที่ยังไม่แปลใช้ต้นฉบับ) — โผล่เมื่อมีการแปล
+• .srt สองภาษา — ต้นฉบับกับคำแปลซ้อนสองบรรทัด — โผล่เมื่อมีการแปล
+
+หมายเหตุ: .srt วางตำแหน่งบนจอไม่ได้ ซับสองคนที่เวลาซ้อนกันจะซ้อนกันที่ตำแหน่งเดียว`},
+{id:'nmfmt',h:'ใส่ชื่อตัวละครในไฟล์ส่งออก',b:`เมื่อกล่องมีชื่อตัวละคร เลือกได้ว่าจะใส่ชื่อในไฟล์ .srt อย่างไร (มีผลกับ .srt ทั้ง 3 แบบ):
+• ไม่ใส่ชื่อ — มีแต่คำพูด
+• ชื่อ: ข้อความ — เช่น Sophia: Otherwise, you may…
+• [ชื่อ] ข้อความ
+• ชื่อ ขึ้นบรรทัดแรก — ชื่ออยู่บรรทัดบน คำพูดบรรทัดล่าง
+
+.txt จะมีชื่อนำหน้าเสมอ (รูป ชื่อ: ข้อความ) ชื่อไม่ถูกแปล และใน .srt สองภาษา ชื่ออยู่บรรทัดแรกบรรทัดเดียว
+หลังสแกนในโหมดชื่อตัวละคร ระบบตั้งเป็น "ชื่อ: ข้อความ" ให้อัตโนมัติ เปลี่ยนได้ตามต้องการ`},
+{id:'save',h:'บันทึกงาน / กู้คืนงาน',b:`• ระบบบันทึกอัตโนมัติทุกครั้งที่แก้ไข (ตรวจทุก 3 วินาที) และเมื่อสลับแอป/ปิดหน้า เก็บในเบราว์เซอร์ของเครื่องนี้ 10 งานล่าสุด
+• 💾 บันทึกงาน — กดบันทึกทันที
+• 📂 งานที่บันทึกไว้ (ปุ่มด้านบน) — เปิด ลบ หรือ ⬇ สำรองงานเป็นไฟล์ .v2s.json (นำเข้ากลับได้จากช่อง "นำเข้าซับที่มีอยู่แล้ว")
+• เปิดหน้าใหม่ จะมีแถบเสนอกู้คืนงานล่าสุด หรือเลือกวิดีโอเรื่องเดิมแล้วระบบจะถามเอง
+• ไม่บันทึก API key และไม่บันทึกตัวไฟล์วิดีโอ (ต้องเลือกไฟล์เดิมใหม่เพื่อฟัง/ตรวจเวลา)
+• ถ้าล้างข้อมูลเบราว์เซอร์ งานจะหาย ควรกดสำรองงานสำคัญไว้`}
+]},
+{key:'trouble',tab:'แก้ปัญหา',items:[
+{id:'t-none',h:'สแกนแล้วไม่เจอข้อความเลย (พบ 0)',b:`ลองตามลำดับ:
+1. เลื่อนไปเฟรมที่เห็นซับ กด "ทดสอบเฟรมนี้" แล้วดู "ภาพที่ OCR เห็น"
+2. ภาพว่างเปล่า → โหมดไม่ตรงกับสีซับ: ซับสีส้ม/เหลือง/ม่วง/จาง ให้เลือก "ตัวอักษรมีสี/โปร่งแสง"
+3. ภาพเห็นแต่ตัดตัวหนังสือขาด → ลอง "ภาพต้นฉบับ" หรือ "ตัวอักษรสีอ่อน (พื้นหลังเรียบ/กล่องดำ)"
+4. กรอบครอบซับไม่ครบทุกบรรทัด → ลากใหม่ให้ครอบ
+5. ภาษาไม่ตรงซับ → เปลี่ยนที่ "ภาษา"
+6. ลด "ความมั่นใจต่อคำ" เหลือ 30–40`},
+{id:'t-junk',h:'ข้อความเพี้ยน มีขยะ หรือคำหาย',b:`• ลากกรอบให้แคบ เฉพาะบรรทัดซับ (ตัดไอคอน/ตัวละครออก)
+• ขยะเยอะ → เพิ่ม "ความมั่นใจต่อคำ" / คำดีหาย → ลดลง
+• ลองสลับโหมด "ปรับภาพก่อนอ่าน"
+• ใช้ "OCR + AI ตรวจแก้" ให้ AI อ่านใหม่จากภาพจริง
+• ที่เหลือแก้เองในช่องข้อความ`},
+{id:'t-miss',h:'ซับบางประโยคตกหล่น',b:`ใช้ "＋ เพิ่มซับตรงนี้" (โหมดอ่านภาพ) หรือ "ถอดเสียงเฉพาะช่วง" (โหมดถอดเสียง) ไม่ต้องสแกนใหม่ทั้งเรื่อง ดู 🧰 ผลลัพธ์ → เติมซับที่ตกหล่น`},
+{id:'t-two',h:'ซับสองอันขึ้นพร้อมกัน / คนละคนพูดรวมกล่องเดียว',b:`• ซับอยู่คนละตำแหน่งบนจอ → "＋ เพิ่มกรอบ" ให้มีกรอบละตำแหน่ง แล้วสแกน
+• ที่รวมเป็นกล่องเดียวแล้ว → วางเคอร์เซอร์ตรงจุดที่คนที่สองเริ่ม แล้วกด "⧉ แยกคงเวลา" (เวลาเดียวกัน) หรือ "✂ แยก" (แบ่งเวลา)
+• ถอดเสียง → ติ๊ก "ตัดกล่องตามประโยค/ช่วงเงียบ" หรือใช้ Gemini ติ๊ก "แยกผู้พูด"`},
+{id:'t-name',h:'ชื่อตัวละครไม่ขึ้น / อ่านผิด',b:`• กรอบชื่อต้องครอบเฉพาะชื่อ ไม่เอาเส้นตกแต่ง
+• ตั้ง "โหมดภาพของกรอบชื่อ" ให้ตรงสีชื่อ: ชื่อสีทอง/สีอื่น → มีสี/โปร่งแสง, ชื่อขาวมีขอบ → มีขอบเข้ม ลองด้วย "ทดสอบเฟรมนี้" (เลือกกรอบชื่อเป็นกรอบที่เลือกอยู่ แล้วดูภาพด้านล่าง)
+• ชื่อผิดทั้งเรื่อง → แก้ที่ช่องชื่อ แล้วเลือก "ทุกกล่อง"
+• ฉากบรรยายที่ไม่มีชื่อ → ช่องชื่อจะว่าง กรอกเองได้`},
+{id:'t-slow',h:'ถอดเสียงช้า / ค้าง',b:`• ใช้โมเดล tiny หรือ base แทน small
+• เสียบชาร์จ เปิดหน้านี้ไว้ อย่าพับจอ
+• ไฟล์ใหญ่มาก (หลายร้อย MB) มือถืออาจแรมไม่พอ ลองตัดวิดีโอให้สั้นลง หรือใช้ Gemini
+• ถ้า error ให้ลองกดใหม่ ผลที่ถอดได้แล้วจะยังอยู่`},
+{id:'t-audio',h:'ขึ้นว่า "ถอดรหัสเสียงไม่ได้"',b:`ไฟล์อาจไม่มีแทร็กเสียง (เช่น อัดหน้าจอแบบไม่เก็บเสียง) หรือใช้ codec ที่เบราว์เซอร์ไม่รองรับ (เช่น AC3, DTS) แก้โดยแปลงเป็น MP4 ที่เสียงเป็น AAC ก่อน`},
+{id:'t-ai',h:'AI เชื่อมต่อไม่ได้ / ขึ้น error',b:`1. เปิด "ตั้งค่า AI" กด "ทดสอบการเชื่อมต่อ" ดูข้อความที่ขึ้น
+2. คีย์ผิด/หมดอายุ/ไม่มีเครดิต → ตรวจที่เว็บผู้ให้บริการ
+3. "ไม่พบโมเดล" → แก้ชื่อโมเดลให้ตรงกับที่ผู้ให้บริการเปิดอยู่ตอนนี้
+4. Grok เชื่อมต่อไม่ได้ทั้งที่คีย์ถูก → น่าจะถูกเบราว์เซอร์บล็อก ใช้ Claude หรือ Gemini
+5. ถอดเสียงด้วย AI ต้องเลือก Gemini เท่านั้น
+6. ต่อเน็ตอยู่ไหม`},
+{id:'t-refuse',h:'AI ไม่แปลคำหยาบ / ปฏิเสธบางบรรทัด',b:`ตรวจว่าติ๊ก "แปลคำหยาบ/ภาษาผู้ใหญ่ตรงตามต้นฉบับ" ไว้ ระบบจะลองแปลซ้ำบรรทัดที่ยังเป็นภาษาเดิม และแบ่งชุดแปลเพื่อแยกบรรทัดที่ถูกปฏิเสธ ถ้ายังไม่ได้ ลองสลับผู้ให้บริการ/โมเดล หรือแก้เอง`},
+{id:'t-lost',h:'ปิดหน้า/รีเฟรชแล้วงานหาย',b:`เปิดหน้าใหม่ กดแถบ "กู้คืน" หรือปุ่ม 📂 งานที่บันทึกไว้ ถ้าไม่มี อาจเพราะเปิดแบบไม่ระบุตัวตน หรือล้างข้อมูลเบราว์เซอร์ ผลที่ยังสแกนไม่เสร็จจะไม่ถูกบันทึก (บันทึกหลังสแกนเสร็จ)`},
+{id:'t-bg',h:'พับจอ/ไปใช้แอปอื่นแล้วงานหยุด',b:`เบราว์เซอร์มือถือจะหน่วงหรือหยุดหน้าเว็บที่ไม่ได้อยู่หน้าจอ ทางที่ใช้ได้: เปิดหน้านี้ในโหมดแบ่งหน้าจอ/หน้าต่างลอย ตั้งเวลาปิดจอให้นานขึ้น เสียบชาร์จ และปิดแอปหนักอื่น`},
+{id:'t-sound',h:'กด 🔊 ฟังแล้วไม่ได้ยินเสียง',b:`• เช็กระดับเสียงสื่อและโหมดเงียบของเครื่อง
+• ไฟล์อาจไม่มีเสียง หรือเสียงใช้ codec ที่เบราว์เซอร์เล่นไม่ได้ (แปลงเป็น MP4/AAC)
+• ปุ่ม 🔇/🔊 ใต้วิดีโอ คือเปิด/ปิดเสียงของตัวเล่น`},
+{id:'t-time',h:'เวลาของกล่องไม่ตรงกับเสียง/ภาพ',b:`• ถอดเสียง: เวลาคลาดได้เล็กน้อย (Whisper ราว 0.5 วินาที Gemini มากกว่า) ฟังด้วย 🔊 แล้วปรับช่องเวลาหรือกด ⏱
+• อ่านภาพ: เวลามีความละเอียด 0.25 วินาที เวลาเริ่มของซับพิมพ์ทีละตัวจะเป็นตอนที่ตัวอักษรแรกขึ้น`}
+]}
+];
+function helpTabOf(id){for(const t of HELP) if(t.items.some(i=>i.id===id)) return t.key;return 'start';}
+function helpBody(text){
+  const w=document.createElement('div');
+  for(const ln of text.split('\n')){
+    const d=document.createElement('div');
+    if(ln.indexOf('## ')===0){d.className='hh';d.textContent=ln.slice(3);}
+    else if(ln.indexOf('• ')===0){d.className='hli';d.textContent='• '+ln.slice(2);}
+    else if(!ln.trim()){d.style.height='6px';}
+    else{d.className='hp';d.textContent=ln;}
+    w.append(d);
+  }
+  return w;
+}
+function openHelp(tab,itemId){
+  modal((card,close)=>{
+    card.classList.add('wide');
+    const head=document.createElement('div');head.className='hhead';
+    const ti=document.createElement('strong');ti.textContent='วิธีใช้และอธิบายการตั้งค่า';
+    const x=document.createElement('button');x.className='g mini';x.textContent='✕ ปิด';x.onclick=close;
+    head.append(ti,x);
+    const q=document.createElement('input');q.type='text';q.className='hsearch';q.placeholder='ค้นหา เช่น ความมั่นใจ, กรอบ, แปล, บันทึก';
+    const tabs=document.createElement('div');tabs.className='tabs';
+    const body=document.createElement('div');body.className='hbody';
+    let cur=tab||'start';
+    const node=(it,tg)=>{
+      const d=document.createElement('details');d.dataset.id=it.id;
+      const sm=document.createElement('summary');sm.textContent=it.h;
+      if(tg){const s=document.createElement('span');s.className='htag';s.textContent='  ['+tg+']';sm.append(s);}
+      d.append(sm,helpBody(it.b));return d;
+    };
+    function draw(){
+      body.innerHTML='';
+      const term=q.value.trim().toLowerCase();
+      [...tabs.children].forEach(b=>b.classList.toggle('on',!term&&b.dataset.k===cur));
+      if(term){
+        let n=0;
+        HELP.forEach(t=>t.items.forEach(it=>{if((it.h+' '+it.b).toLowerCase().indexOf(term)>=0){const d=node(it,t.tab);d.open=true;body.append(d);n++;}}));
+        if(!n){const e=document.createElement('div');e.className='hint';e.textContent='ไม่พบคำนี้ ลองคำอื่น หรือเลือกหมวดด้านบน';body.append(e);}
+      }else HELP.find(t=>t.key===cur).items.forEach(it=>body.append(node(it)));
+    }
+    HELP.forEach(t=>{const b=document.createElement('button');b.className='tab';b.dataset.k=t.key;b.textContent=t.tab;b.onclick=()=>{cur=t.key;q.value='';draw();};tabs.append(b);});
+    q.oninput=draw;
+    card.append(head,q,tabs,body);
+    draw();
+    if(itemId){const el=body.querySelector('[data-id="'+itemId+'"]');if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:'start'}),0);}}
+  });
+}
+const openHelpFor=id=>openHelp(helpTabOf(id),id);
+document.querySelectorAll('#helpgrp button').forEach(b=>{b.onclick=()=>openHelp(b.dataset.tab);});
+// ปุ่ม ⓘ ข้างช่องตั้งค่า: [id ของช่อง, หัวข้อวิธีใช้]
+[['src','src'],['lang','lang'],['mode','mode'],['conf','conf'],['typing','typing'],['engine','engine'],['alang','alang'],['aeng','aeng'],['wsize','wsize'],
+ ['namemode','namemode'],['nmmode','namemode'],['nmfmt','nmfmt'],['wsplit','wsplit'],['aspk','aspk'],['prov','ai'],['tlang','tr'],['trfaith','tr'],['editbox','boxes']].forEach(([el,key])=>{
+  const e=$(el);if(!e) return;
+  const b=document.createElement('button');b.type='button';b.className='info';b.textContent='ⓘ';b.title='อธิบายช่องนี้';
+  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();openHelpFor(key);};
+  const host=e.closest('label')||e;host.insertAdjacentElement('afterend',b);
+});
+try{if(!localStorage.getItem('v2srt_help_seen')){localStorage.setItem('v2srt_help_seen','1');setTimeout(()=>toast('ไม่แน่ใจว่าช่องไหนคืออะไร? กดปุ่ม ❓ มุมขวาบน หรือ ⓘ ข้างช่องตั้งค่า'),1200);}}catch(e){}
 
 /* ---------- ติดตั้งเป็นแอป + อัปเดตอัตโนมัติ (ทำงานเมื่อเปิดจากเว็บ https เท่านั้น) ---------- */
 function reloadPage(){location.reload();}
