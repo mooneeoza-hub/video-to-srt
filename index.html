@@ -57,6 +57,30 @@ button.danger{background:#dc2626;color:#fff}
 .hbody .hh{margin:10px 0 0;font-weight:600;color:var(--ac)}
 .hbody .hli{margin:4px 0 0 4px;padding-left:14px;text-indent:-14px;line-height:1.5;word-break:break-word}
 .hbody .htag{font-size:.75rem;color:var(--mut);font-weight:400}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top h1{margin:0;font-size:1.2rem}
+.topbtns{display:flex;gap:6px;flex-wrap:wrap}
+.topbtns button{padding:6px 12px;font-size:.82rem;border-radius:999px}
+.step{display:flex;align-items:center;gap:8px;font-weight:700;margin:18px 0 8px}
+.step:first-child{margin-top:0}
+.step b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--ac);color:#fff;font-size:.8rem;flex:none}
+.step .sum{font-weight:400;color:var(--mut);font-size:.8rem}
+details.opt{border:1px solid var(--bd);border-radius:10px;padding:0 12px;margin-top:10px;background:var(--bg)}
+details.opt>summary,details.dd>summary{list-style:none;cursor:pointer}
+details.opt>summary::-webkit-details-marker,details.dd>summary::-webkit-details-marker{display:none}
+details.opt>summary{padding:10px 0;font-weight:600;font-size:.92rem}
+details.opt>summary::before{content:'▸ ';color:var(--mut)}
+details.opt[open]>summary::before{content:'▾ '}
+details.opt[open]{padding-bottom:12px}
+details.opt .sum{font-weight:400;color:var(--mut);font-size:.78rem;margin-left:6px}
+details.opt details.opt{background:var(--card)}
+details.dd{display:inline-block}
+details.dd>summary{display:inline-block;padding:9px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+.ddmenu{display:flex;flex-direction:column;gap:8px;align-items:flex-start;margin-top:8px}
+.rtool{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rtool .row{margin-top:8px}
+#trhint{display:none!important}
+.menu button{width:100%;text-align:left;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;font-size:.9rem}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .rb.nm{border-color:#38bdf8;background:rgba(56,189,248,.08)}
@@ -90,15 +114,15 @@ details.card[open] summary{margin-bottom:4px}
 </head>
 <body>
 <main>
-<div class="helpgrp" id="helpgrp">
-  <button class="g" data-tab="start" title="เริ่มต้นใช้งานทีละขั้น">❓ เริ่มต้น</button>
-  <button class="g" data-tab="settings" title="อธิบายการตั้งค่าแต่ละช่อง">⚙ ตั้งค่า</button>
-  <button class="g" data-tab="result" title="อธิบายปุ่มต่างๆ ในผลลัพธ์">🧰 ผลลัพธ์</button>
-  <button class="g" data-tab="trouble" title="แก้ปัญหาที่พบบ่อย">🛟 แก้ปัญหา</button>
-</div>
-<h1>สแกนตัวหนังสือจากวิดีโอ → .srt</h1>
-<div class="row" style="margin:0 0 10px"><button id="projbtn" class="g">📂 งานที่บันทึกไว้ (0)</button><button id="installbtn" class="g" style="display:none">📲 ติดตั้งเป็นแอป</button></div>
-<p class="s">ประมวลผลในเบราว์เซอร์ของคุณทั้งหมด วิดีโอไม่ถูกอัปโหลดไปไหน (ต้องมีอินเทอร์เน็ตเพื่อโหลดตัว OCR ครั้งแรก)</p>
+<header class="top">
+  <h1>สแกนซับจากวิดีโอ → .srt</h1>
+  <div class="topbtns">
+    <button id="projbtn" class="g">📂 งานที่บันทึก (0)</button>
+    <button id="installbtn" class="g" style="display:none">📲 ติดตั้ง</button>
+    <span id="helpgrp"><button class="g" data-tab="start" title="วิธีใช้ อธิบายการตั้งค่า แก้ปัญหา">❓ วิธีใช้</button></span>
+  </div>
+</header>
+<p class="s">ประมวลผลในเบราว์เซอร์ของคุณ วิดีโอไม่ถูกอัปโหลดไปไหน</p>
 
 <details class="card" id="aiset">
   <summary id="aisum">ตั้งค่า AI</summary>
@@ -112,12 +136,12 @@ details.card[open] summary{margin-bottom:4px}
     <label><input type="checkbox" id="remember"> จำคีย์ไว้ในเบราว์เซอร์นี้</label>
   </div>
   <div class="row"><button id="aitest" class="g">ทดสอบการเชื่อมต่อ</button><span id="aistat" class="hint" style="margin:0"></span></div>
-  <div class="hint">Grok (xAI): รับภาพได้ จึงใช้อ่านซับ/แปลได้ แต่ถอดเสียงไม่ได้ · ตั้งครั้งเดียว ใช้ได้ 2 อย่าง: (1) <b>แปลข้อความหลังสแกน</b> ใช้ได้กับทุกวิธีสแกน รวมถึง OCR ในเครื่อง (2) โหมดสแกน "OCR + AI ตรวจแก้" ที่ส่งภาพกรอบซับข้อความละ 1 ภาพให้ AI อ่านใหม่ · ข้อความ/ภาพที่ส่งไปจะไปที่ผู้ให้บริการที่เลือก คีย์ถูกส่งตรงจากเบราว์เซอร์ของคุณเท่านั้น และคิดค่าบริการตามบัญชีของคุณ</div>
+  <div class="hint">ใช้กับ: แปลข้อความ · โหมดสแกน "OCR + AI ตรวจแก้" · ถอดเสียงด้วย Gemini (Claude/Grok ถอดเสียงไม่ได้) · ข้อความ/ภาพที่ส่งไปจะไปที่ผู้ให้บริการที่เลือก คีย์ถูกส่งตรงจากเบราว์เซอร์ของคุณเท่านั้น และคิดค่าบริการตามบัญชีของคุณ</div>
 </details>
 
 <div class="card">
+  <div class="step"><b>1</b> เลือกวิดีโอ</div>
   <input type="file" id="file" accept="video/*">
-  <div class="row"><label>นำเข้าซับที่มีอยู่แล้ว (.srt / .vtt / .txt ที่ส่งออกจากที่นี่) เพื่อแก้ไขคู่กับวิดีโอ <input type="file" id="srtfile"></label></div>
   <div class="box" id="vbox"><video id="v" muted playsinline></video><div id="rois"></div><div id="draw"></div></div>
   <div class="row ctl">
     <button id="pp" class="g" disabled>▶</button>
@@ -127,6 +151,12 @@ details.card[open] summary{margin-bottom:4px}
     <button id="mu" class="g" disabled title="เปิด/ปิดเสียงวิดีโอ">🔇</button>
     <span id="tm">0:00 / 0:00</span>
   </div>
+  <details class="opt"><summary>📥 มีไฟล์ซับอยู่แล้ว? นำเข้ามาแก้ (.srt / .vtt)</summary>
+    <div class="row"><input type="file" id="srtfile"></div>
+    <div class="hint">รองรับ .srt, .vtt และ .txt ที่ส่งออกจากที่นี่ แก้ไขคู่กับวิดีโอได้</div>
+  </details>
+
+  <div class="step"><b>2</b> ตั้งค่า</div>
   <div class="row">
     <label>แหล่งข้อมูล
       <select id="src">
@@ -134,55 +164,68 @@ details.card[open] summary{margin-bottom:4px}
         <option value="audio">ถอดเสียงพูดจากวิดีโอ (ไม่มีซับ)</option>
       </select></label>
   </div>
+
   <div id="imgctl">
-  <div class="hint">เลื่อนวิดีโอ (แถบด้านบนนี้) ไปจุดที่มีซับขึ้น แล้วกด "ลากเลือกพื้นที่ซับ" ลากกรอบให้พอดีเฉพาะบรรทัดซับ (ยิ่งแคบ ขยะยิ่งน้อย) · ถ้าสแกนแล้วพลาดบางประโยค: เลื่อนวิดีโอไปที่ซับนั้นให้เห็นเต็มประโยค แล้วกด "＋ เพิ่มซับตรงนี้" โดยไม่ต้องสแกนใหม่ทั้งหมด · ซับขึ้นพร้อมกันหลายตำแหน่ง: กด "＋ เพิ่มกรอบ" ให้มีกรอบละหนึ่งตำแหน่ง แล้วใช้ "✋ ย้าย/ปรับขนาด" ขยับกรอบได้โดยไม่ต้องลากใหม่ (แตะกรอบเพื่อเลือก ลากตัวกรอบเพื่อย้าย ลากมุมสีแดงเพื่อปรับขนาด)</div>
-  <div class="row">
-    <button id="pick" class="g" disabled>ลากเลือกพื้นที่ซับ</button>
-    <button id="reset" class="g" disabled>รีเซ็ตกรอบ</button>
-    <button id="test" class="g" disabled>ทดสอบเฟรมนี้</button>
-    <button id="addcue" class="g" disabled>＋ เพิ่มซับตรงนี้</button>
+    <div class="hint">เลื่อนวิดีโอไปที่ซับ → ลากกรอบครอบบรรทัดซับ → ทดสอบเฟรม → เริ่มสแกน</div>
+    <div class="row">
+      <button id="pick" class="g" disabled>ลากเลือกพื้นที่ซับ</button>
+      <button id="test" class="g" disabled>ทดสอบเฟรมนี้</button>
+      <button id="reset" class="g" disabled>รีเซ็ตกรอบ</button>
+    </div>
+    <div class="row">
+      <label>ภาษา
+        <select id="lang"><option value="eng" selected>อังกฤษ</option><option value="tha+eng">ไทย + อังกฤษ</option><option value="tha">ไทย</option></select></label>
+      <label>ปรับภาพก่อนอ่าน
+        <select id="mode">
+          <option value="outline">ตัวอักษรสีอ่อนมีขอบเข้ม (ซับไม่มีพื้นหลัง)</option>
+          <option value="adapt">ตัวอักษรมีสี/โปร่งแสง (เทียบกับพื้นหลังรอบๆ)</option>
+          <option value="light">ตัวอักษรสีอ่อน (พื้นหลังเรียบ/กล่องดำ)</option>
+          <option value="dark">ตัวอักษรสีเข้ม</option>
+          <option value="raw">ภาพต้นฉบับ (ไม่ปรับ)</option>
+        </select></label>
+    </div>
+    <details class="opt" id="opt-more"><summary>ตัวเลือกเพิ่มเติม <span class="sum" id="sum-more"></span></summary>
+      <div class="row">
+        <label>วิธีอ่านข้อความ
+          <select id="engine">
+            <option value="local">OCR ในเครื่อง (ฟรี)</option>
+            <option value="ai">OCR + AI ตรวจแก้ (ใช้คีย์ใน "ตั้งค่า AI")</option>
+          </select></label>
+      </div>
+      <div class="row">
+        <label>ความมั่นใจต่อคำ <input type="number" id="conf" value="45" min="0" max="95" style="width:65px"></label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="typing" checked> ซับค่อยๆ โผล่ทีละตัว (รวมเป็นประโยคเดียว)</label>
+      </div>
+    </details>
+    <details class="opt" id="opt-box"><summary>กรอบหลายตำแหน่ง &amp; ชื่อตัวละคร <span class="sum" id="sum-box"></span></summary>
+      <div class="row">
+        <span style="font-size:.9rem;color:var(--mut)">กรอบสแกน:</span><span id="chips" class="chips"></span>
+        <button id="addbox" class="g" disabled>＋ เพิ่มกรอบ</button>
+        <button id="delbox" class="g" disabled>🗑 ลบกรอบนี้</button>
+        <button id="editbox" class="g" disabled>✋ ย้าย/ปรับขนาด</button>
+      </div>
+      <div class="row"><label><input type="checkbox" id="namemode"> โหมดมีชื่อตัวละคร (ชื่อผู้พูดอยู่เหนือบรรทัดคำพูด)</label></div>
+      <div class="row" id="nmrow" style="display:none">
+        <label>โหมดภาพของกรอบชื่อ
+          <select id="nmmode">
+            <option value="adapt" selected>ตัวอักษรมีสี/โปร่งแสง</option>
+            <option value="outline">ตัวอักษรสีอ่อนมีขอบเข้ม</option>
+            <option value="light">ตัวอักษรสีอ่อน (พื้นเรียบ/กล่องดำ)</option>
+            <option value="dark">ตัวอักษรสีเข้ม</option>
+            <option value="raw">ภาพต้นฉบับ</option>
+          </select></label>
+        <button id="rolebox" class="g" disabled>กรอบที่เลือก: คำพูด</button>
+        <span class="hint" style="margin:0;flex-basis:100%">กรอบสีฟ้า (ป้าย "ชื่อ") = กรอบอ่านชื่อตัวละคร กรอบอื่น = กรอบคำพูด · ลากกรอบชื่อให้ครอบเฉพาะชื่อ</span>
+      </div>
+    </details>
+    <details class="opt" id="opt-add"><summary>เติมซับที่ตกหล่น</summary>
+      <div class="hint">เลื่อนวิดีโอไปที่ซับที่สแกนพลาดให้เห็นเต็มประโยค แล้วกดปุ่ม ไม่ต้องสแกนใหม่ทั้งเรื่อง</div>
+      <div class="row"><button id="addcue" class="g" disabled>＋ เพิ่มซับตรงนี้</button></div>
+    </details>
   </div>
-  <div class="row">
-    <span style="font-size:.9rem;color:var(--mut)">กรอบสแกน:</span><span id="chips" class="chips"></span>
-    <button id="addbox" class="g" disabled>＋ เพิ่มกรอบ</button>
-    <button id="delbox" class="g" disabled>🗑 ลบกรอบนี้</button>
-    <button id="editbox" class="g" disabled>✋ ย้าย/ปรับขนาด</button>
-  </div>
-  <div class="row"><label><input type="checkbox" id="namemode"> โหมดมีชื่อตัวละคร (ชื่อผู้พูดอยู่เหนือบรรทัดคำพูด)</label></div>
-  <div class="row" id="nmrow" style="display:none">
-    <label>โหมดภาพของกรอบชื่อ
-      <select id="nmmode">
-        <option value="adapt" selected>ตัวอักษรมีสี/โปร่งแสง</option>
-        <option value="outline">ตัวอักษรสีอ่อนมีขอบเข้ม</option>
-        <option value="light">ตัวอักษรสีอ่อน (พื้นเรียบ/กล่องดำ)</option>
-        <option value="dark">ตัวอักษรสีเข้ม</option>
-        <option value="raw">ภาพต้นฉบับ</option>
-      </select></label>
-    <button id="rolebox" class="g" disabled>กรอบที่เลือก: คำพูด</button>
-    <span class="hint" style="margin:0;flex-basis:100%">กรอบสีฟ้า (ป้าย "ชื่อ") = กรอบอ่านชื่อตัวละคร กรอบอื่น = กรอบคำพูด · ลากกรอบชื่อให้ครอบเฉพาะชื่อ</span>
-  </div>
-  <div class="row">
-    <label>ภาษา
-      <select id="lang"><option value="eng" selected>อังกฤษ</option><option value="tha+eng">ไทย + อังกฤษ</option><option value="tha">ไทย</option></select></label>
-    <label>ปรับภาพก่อนอ่าน
-      <select id="mode">
-        <option value="outline">ตัวอักษรสีอ่อนมีขอบเข้ม (ซับไม่มีพื้นหลัง)</option>
-        <option value="adapt">ตัวอักษรมีสี/โปร่งแสง (เทียบกับพื้นหลังรอบๆ)</option>
-        <option value="light">ตัวอักษรสีอ่อน (พื้นหลังเรียบ/กล่องดำ)</option>
-        <option value="dark">ตัวอักษรสีเข้ม</option>
-        <option value="raw">ภาพต้นฉบับ (ไม่ปรับ)</option>
-      </select></label>
-    <label>ความมั่นใจต่อคำ <input type="number" id="conf" value="45" min="0" max="95" style="width:65px"></label>
-    <label><input type="checkbox" id="typing" checked> ซับค่อยๆ โผล่ทีละตัว (รวมเป็นประโยคเดียว)</label>
-  </div>
-  <div class="row">
-    <label>วิธีอ่านข้อความ
-      <select id="engine">
-        <option value="local">OCR ในเครื่อง (ฟรี)</option>
-        <option value="ai">OCR + AI ตรวจแก้ (ใช้คีย์ใน "ตั้งค่า AI")</option>
-      </select></label>
-  </div>
-  </div>
+
   <div id="audctl" style="display:none">
     <div class="row">
       <label>ภาษาในเสียง
@@ -196,27 +239,33 @@ details.card[open] summary{margin-bottom:4px}
           <option value="gemini">AI: Gemini (ใช้คีย์ใน "ตั้งค่า AI")</option>
         </select></label>
     </div>
-    <div class="row" id="wrow">
-      <label>ขนาดโมเดล Whisper
-        <select id="wsize">
-          <option value="tiny">tiny (~40MB เร็ว แม่นน้อย)</option>
-          <option value="base" selected>base (~75MB แนะนำ)</option>
-          <option value="small">small (~250MB แม่นกว่า ช้า)</option>
-        </select></label>
-      <label><input type="checkbox" id="wsplit" checked> ตัดกล่องตามประโยค/ช่วงเงียบ (ช่วยไม่ให้หลายคนพูดรวมกล่องเดียว)</label>
-    </div>
-    <div class="row" id="asrow" style="display:none">
-      <label><input type="checkbox" id="aspk"> แยกผู้พูด (AI ประมาณจากเสียง ตัวอักษรผู้พูดอาจไม่ตรงกันข้ามคลิป 4 นาที)</label>
-    </div>
-    <div class="row">
-      <span style="font-size:.9rem;color:var(--mut)">ถอดเสียงเฉพาะช่วง (ใช้เติมประโยคที่ตกหล่น/ถอดซ้ำ) จาก</span>
-      <input id="afrom" class="ti" placeholder="0:00" autocomplete="off"><button id="afromnow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
-      <span style="color:var(--mut)">ถึง</span>
-      <input id="ato" class="ti" placeholder="+10 วินาที" autocomplete="off"><button id="atonow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
-      <button id="addaud" class="g" disabled>＋ ถอดช่วงนี้แล้วเพิ่ม</button>
-    </div>
-    <div class="hint" id="anote">ใช้เมื่อวิดีโอไม่มีซับฝังในภาพ ถอดเสียงพูดเป็นข้อความพร้อมเวลา แล้วแปลต่อด้วยปุ่มแปลได้ · Whisper: โหลดโมเดลครั้งแรกต้องมีอินเทอร์เน็ต (ครั้งต่อไปเบราว์เซอร์จำไว้) ประมวลผลในเครื่อง อาจนานกว่าความยาววิดีโอ ควรเสียบชาร์จ · ถ้าไฟล์ใหญ่มาก (หลายร้อย MB) เบราว์เซอร์มือถืออาจแรมไม่พอ</div>
+    <details class="opt" id="opt-aud"><summary>ตัวเลือกถอดเสียง <span class="sum" id="sum-aud"></span></summary>
+      <div class="row" id="wrow">
+        <label>ขนาดโมเดล Whisper
+          <select id="wsize">
+            <option value="tiny">tiny (~40MB เร็ว แม่นน้อย)</option>
+            <option value="base" selected>base (~75MB แนะนำ)</option>
+            <option value="small">small (~250MB แม่นกว่า ช้า)</option>
+          </select></label>
+        <label><input type="checkbox" id="wsplit" checked> ตัดกล่องตามประโยค/ช่วงเงียบ</label>
+      </div>
+      <div class="row" id="asrow" style="display:none">
+        <label><input type="checkbox" id="aspk"> แยกผู้พูด (AI ประมาณจากเสียง)</label>
+      </div>
+    </details>
+    <details class="opt"><summary>ถอดเสียงเฉพาะช่วง (เติมประโยคที่ตกหล่น)</summary>
+      <div class="row">
+        <span style="font-size:.9rem;color:var(--mut)">จาก</span>
+        <input id="afrom" class="ti" placeholder="0:00" autocomplete="off"><button id="afromnow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
+        <span style="color:var(--mut)">ถึง</span>
+        <input id="ato" class="ti" placeholder="+10 วินาที" autocomplete="off"><button id="atonow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
+      </div>
+      <div class="row"><button id="addaud" class="g" disabled>＋ ถอดช่วงนี้แล้วเพิ่ม</button></div>
+    </details>
+    <div class="hint" id="anote">Whisper โหลดโมเดลครั้งแรกต้องมีอินเทอร์เน็ต ประมวลผลในเครื่อง อาจนานกว่าความยาววิดีโอ ควรเสียบชาร์จ</div>
   </div>
+
+  <div class="step"><b>3</b> เริ่มทำงาน</div>
   <div class="row">
     <button id="go" disabled>เริ่มสแกน</button>
     <button id="stop" class="g" disabled>หยุด</button>
@@ -227,37 +276,44 @@ details.card[open] summary{margin-bottom:4px}
 </div>
 
 <div class="card" id="out" style="display:none">
-  <strong>ผลลัพธ์ (แก้ไขข้อความได้ · แตะเวลาเพื่อข้ามไปดูในวิดีโอ)</strong>
-  <div class="row" id="savebar"><button id="savebtn">💾 บันทึกงาน</button><span class="hint" id="savestat" style="margin:0">ยังไม่ได้บันทึก</span></div>
-  <div id="trpanel">
+  <div class="step"><b>4</b> ผลลัพธ์ <span class="sum">แก้ข้อความ/เวลาได้ตรงนี้</span></div>
+  <div class="rtool">
+    <div class="row" id="savebar"><button id="savebtn">💾 บันทึก</button><span class="hint" id="savestat" style="margin:0">ยังไม่ได้บันทึก</span></div>
+    <div class="row" id="trashbar" style="display:none"><button id="undobtn" class="g" style="display:none">↩ ย้อนกลับ</button><button id="trashbtn" class="g">🗑 ถังขยะ (0)</button><span class="hint" id="trhint" style="margin:0">ข้อความที่ลบแล้วกู้คืนได้จากที่นี่</span></div>
+  </div>
+  <details class="opt" id="trpanel"><summary>🌐 แปลด้วย AI <span class="sum">ติ๊กกล่องที่ต้องการ แล้วกดแปล</span></summary>
     <div class="row">
       <label><input type="checkbox" id="selall"> เลือกทั้งหมด</label>
       <label>แปลเป็น <input id="tlang" list="tl" value="Thai" style="width:130px"></label>
       <datalist id="tl"><option value="Thai"><option value="English"><option value="Japanese"><option value="Korean"><option value="Chinese"><option value="Indonesian"><option value="Vietnamese"></datalist>
-      <label><input type="checkbox" id="trskip" checked> ข้ามที่แปลแล้ว</label>
     </div>
-    <div class="row"><label><input type="checkbox" id="trfaith" checked> แปลคำหยาบ/ภาษาผู้ใหญ่ตรงตามต้นฉบับ (ไม่เซ็นเซอร์ ไม่ปล่อยเป็นภาษาเดิม)</label></div>
-    <div class="row"><input id="textra" type="text" style="flex:1;min-width:200px" placeholder="คำแนะนำเพิ่มเติม (ไม่บังคับ) เช่น ชื่อเกม ชื่อตัวละคร น้ำเสียง"></div>
-    <div class="row"><button id="trbtn">แปลข้อความที่เลือก (0)</button></div>
-    <div class="hint" id="trlog">ติ๊กข้อความที่ต้องการด้านล่าง หรือ "เลือกทั้งหมด" แล้วกดแปล · AI จะเห็นบรรทัดก่อนหน้าเป็นบริบทเพื่อให้คำแปลต่อเนื่อง</div>
-  </div>
-  <div class="row" id="trashbar" style="display:none"><button id="undobtn" class="g" style="display:none">↩ ย้อนกลับ</button><button id="trashbtn" class="g">🗑 ถังขยะ (0)</button><span class="hint" id="trhint" style="margin:0">ข้อความที่ลบแล้วกู้คืนได้จากที่นี่</span></div>
+    <div class="row"><button id="trbtn">แปลข้อความที่เลือก (0)</button><button id="retrbtn" class="g" title="แปลใหม่เฉพาะกล่องที่ติ๊ก พร้อมใส่บริบท/prompt ของฉากนั้น">✨ แปลใหม่ + บริบท</button></div>
+    <details class="opt"><summary>ตัวเลือกการแปล</summary>
+      <div class="row"><label><input type="checkbox" id="trskip" checked> ข้ามที่แปลแล้ว</label></div>
+      <div class="row"><label><input type="checkbox" id="trfaith" checked> แปลคำหยาบ/ภาษาผู้ใหญ่ตรงตามต้นฉบับ (ไม่เซ็นเซอร์)</label></div>
+      <div class="row"><input id="textra" type="text" style="flex:1;min-width:200px" placeholder="คำแนะนำเพิ่มเติม (ไม่บังคับ) เช่น ชื่อเกม ชื่อตัวละคร น้ำเสียง"></div>
+    </details>
+    <div class="hint" id="trlog">ติ๊กข้อความที่ต้องการด้านล่าง หรือ "เลือกทั้งหมด" แล้วกดแปล</div>
+  </details>
   <div id="cues"></div>
-  <div class="row" id="nmfmtrow" style="display:none">
-    <label>ใส่ชื่อตัวละครในไฟล์ .srt
-      <select id="nmfmt">
-        <option value="none">ไม่ใส่ชื่อ</option>
-        <option value="colon">ชื่อ: ข้อความ</option>
-        <option value="bracket">[ชื่อ] ข้อความ</option>
-        <option value="line">ชื่อ ขึ้นบรรทัดแรก</option>
-      </select></label>
-    <span class="hint" style="margin:0">.txt จะมีชื่อนำหน้าเสมอ</span>
-  </div>
-  <div class="row">
-    <button id="dl">ดาวน์โหลด .srt</button>
-    <button id="dltxt" class="g">ดาวน์โหลด .txt (มีเวลา)</button>
-    <button id="dltr" class="g" style="display:none">.srt คำแปล</button>
-    <button id="dlbi" class="g" style="display:none">.srt สองภาษา</button>
+  <div class="row" id="expbar">
+    <button id="dl">⬇ ดาวน์โหลด .srt</button>
+    <details class="dd" id="moreexp"><summary>รูปแบบอื่น ▾</summary>
+      <div class="ddmenu">
+        <button id="dltxt" class="g">.txt (มีเวลา)</button>
+        <button id="dltr" class="g" style="display:none">.srt คำแปล</button>
+        <button id="dlbi" class="g" style="display:none">.srt สองภาษา</button>
+        <div class="row" id="nmfmtrow" style="display:none;margin-top:0">
+          <label>ใส่ชื่อตัวละครใน .srt
+            <select id="nmfmt">
+              <option value="none">ไม่ใส่ชื่อ</option>
+              <option value="colon">ชื่อ: ข้อความ</option>
+              <option value="bracket">[ชื่อ] ข้อความ</option>
+              <option value="line">ชื่อ ขึ้นบรรทัดแรก</option>
+            </select></label>
+        </div>
+      </div>
+    </details>
   </div>
 </div>
 </main>
@@ -325,6 +381,7 @@ function renderBoxes(){
   boxes.forEach((b,i)=>{const c=document.createElement('button');c.className='chip'+(i===active?' on':'');c.textContent=String(i+1)+($('namemode').checked&&b.role==='name'?' ชื่อ':'');c.onclick=()=>setActive(i);ch.append(c);});
   $('delbox').disabled=boxes.length<2||$('go').disabled;
   $('editbox').textContent=edit?'✔ เสร็จ':'✋ ย้าย/ปรับขนาด';
+  if(typeof updSums==='function') updSums();
   $('nmrow').style.display=$('namemode').checked?'flex':'none';
   $('rolebox').textContent='กรอบที่เลือก: '+(R.role==='name'?'ชื่อ':'คำพูด')+' (กดสลับ)';
 }
@@ -334,7 +391,7 @@ $('namemode').onchange=()=>{
   if($('namemode').checked&&!boxes.some(b=>b.role==='name')){
     const t=boxes.find(b=>b.role!=='name')||boxes[0];
     const h=Math.min(10,Math.max(5,t.h*0.5)),y=Math.max(0,t.y-h-3);
-    boxes.push({x:t.x+t.w*0.25,y,w:t.w*0.5,h,role:'name'});edit=true;setActive(boxes.length-1);
+    boxes.push({x:t.x+t.w*0.25,y,w:t.w*0.5,h,role:'name'});edit=true;$('opt-box').open=true;setActive(boxes.length-1);
     toast('เพิ่มกรอบชื่อ (สีฟ้า) แล้ว — ลากให้ครอบชื่อตัวละคร แล้วกด ✔ เสร็จ');
   }else renderBoxes();
 };
@@ -744,6 +801,7 @@ async function aiTranslate(texts,before,target,extra,opt){
       :'Keep the original tone.\n')
     +(opt.strict?'IMPORTANT: a previous attempt left some swear words untranslated in the source language. Every swear word and vulgar term must be rendered in '+target+'; none may remain in the source language.\n':'')
     +(opt.speakers?'Speaker label for each item, in the same order (context only, use it for pronouns/politeness/tone; "" = unknown; do not include it in the output): '+JSON.stringify(opt.speakers)+'\n':'')
+    +(opt.notes?'Per-item scene notes written by the user, same order ("" = none). Follow the note for that item, it explains what is happening in the scene: '+JSON.stringify(opt.notes)+'\n':'')
     +(extra?'Additional instructions from the user: '+extra+'\n':'')
     +(before.length?'Preceding lines for context only (do NOT translate or include them): '+JSON.stringify(before)+'\n':'')
     +'Return ONLY a JSON array of exactly '+texts.length+' strings in the same order, with no commentary and no code fences.\n\n'
@@ -1241,7 +1299,7 @@ $('stop').onclick=()=>{stopFlag=true};
 $('mode').onchange=()=>{$('conf').value=($('mode').value==='outline'||$('mode').value==='adapt')?45:60;};
 
 /* ---------- ผลลัพธ์ ---------- */
-let trBusy=false,trCancel=false,lastAdded=null;
+let trBusy=false,trCancel=false,lastAdded=null,prevSelN=0;
 const trash=[],undoStack=[];   // ข้อความที่ลบแล้ว (กู้คืนได้) เก็บล่าสุดไว้ 50 รายการ
 // เวลาแบบแก้ไขได้: m:ss.mmm (หรือ h:mm:ss.mmm ถ้าเกิน 1 ชม.) / รับอินพุต mm:ss, h:mm:ss, มี . หรือ , ก็ได้
 function fmtEdit(t){const ms=Math.round(t*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,sec=Math.floor(ms/1000)%60,r=ms%1000;
@@ -1489,11 +1547,35 @@ function mergeNext(q){
   });
   render();
 }
+// เมนู ⋯ ของแต่ละกล่อง: รวมเครื่องมือที่ไม่ได้ใช้บ่อยไว้ในที่เดียว (แผ่นเมนูเด้งขึ้นมา)
+function setTimeNow(q,key){
+  const tv=v.currentTime,st=key==='start'?tv:q.start,en=key==='end'?tv:q.end;
+  if(!(en>st)){toast('เวลาจบต้องมากกว่าเวลาเริ่ม');return;}
+  q[key]=tv;cues.sort((a,b)=>a.start-b.start||(a.bx||0)-(b.bx||0));render();
+}
+function openRowMenu(q,ta){
+  modal((card,close)=>{
+    const h=document.createElement('strong');h.textContent='เครื่องมือของกล่องนี้';card.append(h);
+    const info=document.createElement('div');info.className='mmeta';info.textContent=fmtEdit(q.start)+' → '+fmtEdit(q.end)+' · '+q.text.slice(0,40);card.append(info);
+    const m=document.createElement('div');m.className='menu';card.append(m);
+    const add=(label,fn)=>{const b=document.createElement('button');b.className='g';b.textContent=label;b.onclick=()=>{close();fn();};m.append(b);};
+    add('✂ แยกที่ตำแหน่งเคอร์เซอร์ (แบ่งเวลาตามความยาว)',()=>splitCue(q,ta));
+    add('⧉ แยกที่ตำแหน่งเคอร์เซอร์ คงเวลาเดิม (ซับสองคนขึ้นพร้อมกัน)',()=>splitCue(q,ta,true));
+    add('＋ แทรกกล่องว่างต่อจากกล่องนี้',()=>insertAfter(q));
+    add('⤵ รวมกับกล่องถัดไป',()=>mergeNext(q));
+    add('⏱ ตั้งเวลาเริ่ม = ตำแหน่งวิดีโอตอนนี้',()=>setTimeNow(q,'start'));
+    add('⏱ ตั้งเวลาจบ = ตำแหน่งวิดีโอตอนนี้',()=>setTimeNow(q,'end'));
+    const hint=document.createElement('div');hint.className='hint';hint.textContent='ปุ่มแยก: วางเคอร์เซอร์ในข้อความตรงจุดที่จะแยกก่อน แล้วค่อยเปิดเมนูนี้ (ไม่วาง = แยกตรงกลาง)';card.append(hint);
+    const f=document.createElement('div');f.className='row';const cl=document.createElement('button');cl.className='g';cl.textContent='ปิด';cl.onclick=close;f.append(cl);card.append(f);
+  });
+}
 function miniBtn(label,title,fn){const b=document.createElement('button');b.className='g mini';b.textContent=label;b.title=title;b.onclick=fn;return b;}
 function updateTrUi(){
   const n=cues.filter(q=>q.sel).length;
   if(!trBusy) $('trbtn').textContent='แปลข้อความที่เลือก ('+n+')';
   $('selall').checked=cues.length>0&&n===cues.length;
+  if(n>0&&prevSelN===0) $('trpanel').open=true;   // เลือกกล่องแรกแล้ว เปิดแผงแปลให้เห็น (ไม่เปิดซ้ำถ้าผู้ใช้ปิดเอง)
+  prevSelN=n;
   $('nmfmtrow').style.display=cues.some(q=>(q.spk||'').trim())?'flex':'none';
   const has=cues.some(q=>q.tr);
   $('dltr').style.display=$('dlbi').style.display=has?'inline-block':'none';
@@ -1516,12 +1598,9 @@ function render(){
       cb.onchange=()=>{q.sel=cb.checked;updateTrUi();};
       t.append(cb);
     }
-    const nowBtn=key=>miniBtn('⏱','ตั้งเป็นเวลาปัจจุบันของวิดีโอ',()=>{
-      const tv=v.currentTime,st=key==='start'?tv:q.start,en=key==='end'?tv:q.end;
-      if(en<=st) return;q[key]=tv;cues.sort((a,b)=>a.start-b.start);render();});
     t.append(
       miniBtn('▶','ไปที่เวลานี้ในวิดีโอ',()=>{v.pause();v.currentTime=q.start;$('vbox').scrollIntoView({behavior:'smooth',block:'center'});}),
-      timeInput(q,'start'),nowBtn('start'),document.createTextNode('→'),timeInput(q,'end'),nowBtn('end'));
+      timeInput(q,'start'),document.createTextNode('→'),timeInput(q,'end'));
     const body=document.createElement('div');body.className='body';
     const ta=document.createElement('textarea');ta.value=q.text;ta.oninput=()=>q.text=ta.value;
     if(q.nmTop){                                         // โหมดมีชื่อตัวละคร: ชื่ออยู่เหนือข้อความ
@@ -1553,14 +1632,10 @@ function render(){
     if(q.spk!==undefined&&!q.nmTop){
       const si=document.createElement('input');si.className='spk';si.placeholder='ผู้พูด';si.value=q.spk;si.oninput=()=>{q.spk=si.value;};tools.append(si);
     }
+    const rb=miniBtn('✨ แปลใหม่'+(q.ctx?' 📝':''),'แปลประโยคนี้ใหม่โดยใส่บริบทของฉาก (บอก AI ว่าเกิดอะไรขึ้น)',()=>openRetranslate([q]));
     const lb=miniBtn(playingCue===q?'⏹ หยุด':'🔊 ฟัง','ฟังเสียงช่วงเวลานี้จากวิดีโอ (ไม่เลื่อนหน้าจอ)',()=>playCue(q,lb));
     if(playingCue===q) playBtn=lb;
-    tools.append(
-      lb,
-      miniBtn('✂ แยก','แยกกล่องนี้ที่ตำแหน่งเคอร์เซอร์ในข้อความ แบ่งเวลาตามความยาว (ถ้าไม่ได้วางเคอร์เซอร์ จะแยกตรงกลาง)',()=>splitCue(q,ta)),
-      miniBtn('⧉ แยกคงเวลา','แยกที่เคอร์เซอร์เป็นสองกล่องที่ใช้ช่วงเวลาเดียวกัน สำหรับซับสองคนที่ขึ้นพร้อมกัน',()=>splitCue(q,ta,true)),
-      miniBtn('＋ แทรกถัดไป','แทรกกล่องว่างต่อจากกล่องนี้',()=>insertAfter(q)),
-      miniBtn('⤵ รวมกับถัดไป','รวมกล่องนี้กับกล่องถัดไป',()=>mergeNext(q)));
+    tools.append(lb,rb,miniBtn('⋯ เพิ่มเติม','แยก/รวม/แทรกกล่อง และตั้งเวลาจากวิดีโอ',()=>openRowMenu(q,ta)));
     body.append(tools);
     const b=document.createElement('button');b.className='x';b.textContent='✕';b.title='ลบ';
     b.onclick=()=>deleteCue(q);
@@ -1571,6 +1646,104 @@ function render(){
 }
 $('selall').onchange=()=>{const on=$('selall').checked;cues.forEach(q=>q.sel=on);render();};
 
+/* ---------- แปลใหม่เฉพาะบางประโยค พร้อมบริบท/prompt ของฉาก ---------- */
+// items: ข้อความต้นฉบับที่จะแปลใหม่  ctx: บริบทที่ผู้ใช้เขียน  o: {target,extra,faithful,before,after,speakers,prev,alts}
+// alts>1 (ใช้ได้กับประโยคเดียว) = ขอหลายตัวเลือกให้เลือก  คืน array ของข้อความ
+async function aiRetranslate(items,ctx,o){
+  const alt=o.alts>1,n=alt?o.alts:items.length;
+  const prompt='You are a professional subtitle localizer working on a fan translation. Re-translate the TARGET subtitle line(s) into '+o.target+'.\n'
+    +'The user wrote this scene context explaining what is happening. Use it to choose the most accurate meaning, tone and register, even if the line is ambiguous or misleading on its own (the text between the dashed lines is written by the user):\n---\n'+ctx+'\n---\n'
+    +(o.faithful!==false
+      ?'The dialogue may contain profanity, insults, slang, vulgar or sexual language. Translate it faithfully at the same strength and register in natural colloquial '+o.target+'; never leave such words in the source language, censor, soften or omit them, and add no notes.\n'
+      :'Keep the original tone.\n')
+    +(o.extra?'General instructions from the user: '+o.extra+'\n':'')
+    +(o.before&&o.before.length?'Preceding lines (context only, do NOT translate): '+JSON.stringify(o.before)+'\n':'')
+    +(o.after&&o.after.length?'Following lines (context only, do NOT translate): '+JSON.stringify(o.after)+'\n':'')
+    +(o.speakers?'Speaker label for each target line, same order (context only; "" = unknown): '+JSON.stringify(o.speakers)+'\n':'')
+    +(o.prev?'Existing translation of the target line(s) (the user wants a better one for this scene, so do not simply repeat it): '+JSON.stringify(o.prev)+'\n':'')
+    +(alt?'Give exactly '+n+' different natural options for the single target line (vary phrasing and tone, best first). Return ONLY a JSON array of '+n+' strings':'Return ONLY a JSON array of exactly '+n+' strings, same order as the target lines')
+    +', with no commentary and no code fences.\n\nTarget: '+JSON.stringify(items);
+  const out=(await aiRaw(prompt,null,2048)).replace(/```[a-z]*/gi,'');
+  const a=out.indexOf('['),b=out.lastIndexOf(']');
+  if(a<0||b<a) throw new Error('อ่านคำตอบของ AI ไม่ได้');
+  let arr;try{arr=JSON.parse(out.slice(a,b+1));}catch(e){throw new Error('อ่านคำตอบของ AI ไม่ได้');}
+  if(!Array.isArray(arr)||!arr.length) throw new Error('AI ไม่ได้ส่งคำแปลกลับมา');
+  arr=arr.map(x=>String(x).trim()).filter(Boolean);
+  if(!alt&&arr.length!==n) throw new Error('จำนวนคำแปลที่ได้ไม่ตรงกับจำนวนกล่อง ลองกดแปลอีกครั้ง');
+  return arr.slice(0,n);
+}
+function applyRetr(list,outs){
+  const old=list.map(q=>({q,had:'tr' in q,tr:q.tr}));
+  list.forEach((q,i)=>{q.tr=outs[i];});
+  pushUndo('แปลใหม่ด้วยบริบท',async()=>{old.forEach(o=>{if(o.had) o.q.tr=o.tr;else delete o.q.tr;});return true;});
+  lastAdded=list[0];render();toast('ใช้คำแปลใหม่แล้ว (กด ↩ ย้อนกลับได้)');
+}
+function openRetranslate(list){
+  if(!list.length) return;
+  if(!$('apikey').value.trim()){needKey('ต้องใส่ API key ก่อนจึงจะแปลได้');return;}
+  const single=list.length===1;
+  modal((card,close)=>{
+    card.classList.add('wide');
+    const h=document.createElement('strong');h.textContent='แปลใหม่ด้วยบริบท'+(single?'':' ('+list.length+' กล่อง)');card.append(h);
+    const pv=document.createElement('div');
+    list.slice(0,5).forEach(q=>pv.append(cueNode(q)));
+    if(list.length>5){const m=document.createElement('div');m.className='hint';m.textContent='… และอีก '+(list.length-5)+' กล่อง';pv.append(m);}
+    card.append(pv);
+    const lab=document.createElement('div');lab.className='mmeta';lab.textContent='บริบทของฉากนี้ / prompt (บอก AI ว่ากำลังเกิดอะไรขึ้น)';
+    const ta=document.createElement('textarea');ta.rows=3;ta.style.width='100%';
+    ta.placeholder='เช่น ประตูกำลังจะปิด ตัวละครต้องรีบวิ่งเข้าไปให้ทัน น้ำเสียงเร่งรีบ';
+    ta.value=list.every(q=>q.ctx&&q.ctx===list[0].ctx)?list[0].ctx:'';
+    card.append(lab,ta);
+    const r1=document.createElement('div');r1.className='row';
+    const nbL=document.createElement('label');const nb=document.createElement('input');nb.type='checkbox';nb.checked=true;
+    nbL.append(nb,' ส่งบรรทัดข้างเคียงเป็นบริบทด้วย');r1.append(nbL);
+    let altSel=null;
+    if(single){
+      const al=document.createElement('label');al.append('จำนวนตัวเลือก ');altSel=document.createElement('select');
+      [['3','3 แบบให้เลือก'],['1','1 แบบ']].forEach(([v1,t])=>{const o=document.createElement('option');o.value=v1;o.textContent=t;altSel.append(o);});
+      al.append(altSel);r1.append(al);
+    }
+    card.append(r1);
+    const r2=document.createElement('div');r2.className='row';
+    const go=document.createElement('button');go.textContent='✨ แปล';
+    const cl=document.createElement('button');cl.className='g';cl.textContent='ปิด';cl.onclick=close;
+    r2.append(go,cl);card.append(r2);
+    const st=document.createElement('div');st.className='hint';card.append(st);
+    const res=document.createElement('div');card.append(res);
+    go.onclick=async()=>{
+      const ctx=ta.value.trim();
+      if(!ctx){st.textContent='ใส่บริบทก่อน (บอกว่าฉากนี้เกิดอะไรขึ้น) ถ้าไม่มีบริบทเพิ่ม ใช้ปุ่มแปลปกติได้';return;}
+      go.disabled=true;st.textContent='กำลังแปล…';res.innerHTML='';
+      try{
+        const i0=cues.indexOf(list[0]),i1=cues.indexOf(list[list.length-1]);
+        const before=nb.checked?cues.slice(Math.max(0,i0-3),i0).map(c=>c.text.trim()).filter(Boolean):[];
+        const after=nb.checked?cues.slice(i1+1,i1+3).map(c=>c.text.trim()).filter(Boolean):[];
+        const alts=single?+altSel.value:1;
+        const outs=await aiRetranslate(list.map(q=>q.text.trim()),ctx,{
+          target:$('tlang').value.trim()||'Thai',extra:$('textra').value.trim(),faithful:$('trfaith').checked,before,after,
+          speakers:list.some(q=>q.spk)?list.map(q=>q.spk||''):null,prev:list.some(q=>q.tr)?list.map(q=>q.tr||''):null,alts});
+        list.forEach(q=>{q.ctx=ctx;});                                   // จำบริบทไว้ ใช้ตอนกดแปลรวมครั้งต่อไปด้วย
+        st.textContent=alts>1?'เลือกแบบที่ใช่ (แตะ "ใช้อันนี้")':'ตรวจแล้วกด "ใช้ผลนี้"';
+        if(alts>1){
+          outs.forEach(t=>{
+            const row=document.createElement('div');row.className='titem';
+            const tx=document.createElement('div');tx.className='mtext';tx.textContent=t;
+            const b=document.createElement('button');b.className='mini';b.textContent='ใช้อันนี้';b.onclick=()=>{close();applyRetr(list,[t]);};
+            row.append(tx,b);res.append(row);
+          });
+        }else{
+          outs.forEach(t=>{const tx=document.createElement('div');tx.className='mtext';tx.textContent=t;res.append(tx);});
+          const b=document.createElement('button');b.textContent=list.length>1?'ใช้ผลนี้ทั้งหมด':'ใช้ผลนี้';b.onclick=()=>{close();applyRetr(list,outs);};res.append(b);
+        }
+        render();   // อัปเดตสัญลักษณ์ 📝 บนปุ่ม
+      }catch(err){st.textContent='แปลไม่สำเร็จ: '+(err.message||err);}
+      go.disabled=false;
+    };
+    setTimeout(()=>ta.focus(),0);
+  });
+}
+$('retrbtn').onclick=()=>{const sel=cues.filter(q=>q.sel&&q.text.trim());if(!sel.length){toast('ติ๊กกล่องที่ต้องการแปลใหม่ก่อน');return;}openRetranslate(sel);};
+
 /* ---------- แปลด้วย AI ---------- */
 const trlog=m=>$('trlog').textContent=m;
 // คำหยาบภาษาอังกฤษที่ "ไม่ควรเหลือ" ในคำแปล (ใช้ตรวจว่า AI แปลครบไหม)
@@ -1580,7 +1753,10 @@ async function trChunk(chunk,before,target,extra,opt){
   if(trCancel) return 0;
   let res=null;
   for(let a=0;a<2&&!res&&!trCancel;a++){
-    try{res=await aiTranslate(chunk.map(q=>q.text.trim()),before,target,extra,chunk.some(q=>q.spk)?{...opt,speakers:chunk.map(q=>q.spk||'')}:opt);}
+    const o2={...opt};
+    if(chunk.some(q=>q.spk)) o2.speakers=chunk.map(q=>q.spk||'');
+    if(chunk.some(q=>q.ctx)) o2.notes=chunk.map(q=>q.ctx||'');
+    try{res=await aiTranslate(chunk.map(q=>q.text.trim()),before,target,extra,o2);}
     catch(err){if(!err.parse) throw err;}
   }
   if(res){chunk.forEach((q,k)=>{q.tr=res[k];});return 0;}
@@ -1701,6 +1877,7 @@ function restoreProject(d){
     if(el.type==='checkbox') el.checked=!!st[id];else el.value=st[id];
   }
   $('src').onchange();$('aeng').onchange();aiStatus();     // ไม่เรียก mode/engine/prov.onchange เพราะจะรีเซ็ตค่าที่เพิ่งกู้คืน
+  if((d.boxes&&d.boxes.length>1)||(d.settings&&d.settings.namemode)) $('opt-box').open=true;
   boxes.length=0;
   (d.boxes&&d.boxes.length?d.boxes:[{x:0,y:70,w:100,h:30}]).forEach(b=>{const o={x:+b.x||0,y:+b.y||0,w:+b.w||100,h:+b.h||30};if(b.role==='name') o.role='name';boxes.push(o);});
   active=Math.min(Math.max(0,d.active||0),boxes.length-1);R=boxes[active];renderBoxes();
@@ -1734,7 +1911,7 @@ function openProjects(){
       const t2=document.createElement('div');t2.className='mmeta';t2.textContent=r.count+' ข้อความ · '+fmtAt(r.at)+(r.file?' · วิดีโอ: '+r.file.name:'');
       info.append(t1,t2);
       const op=document.createElement('button');op.className='mini';op.textContent='เปิด';op.onclick=()=>{close();openProject(r);};
-      const bk=document.createElement('button');bk.className='g mini';bk.textContent='⬇ สำรอง';bk.title='ดาวน์โหลดเป็นไฟล์สำรอง (.json) นำเข้ากลับได้จากช่อง "นำเข้าซับที่มีอยู่แล้ว"';
+      const bk=document.createElement('button');bk.className='g mini';bk.textContent='⬇ สำรอง';bk.title='ดาวน์โหลดเป็นไฟล์สำรอง (.json) นำเข้ากลับได้จากแถบ "มีไฟล์ซับอยู่แล้ว?"';
       bk.onclick=()=>save(JSON.stringify(r.data),'application/json','.v2s.json',(r.name||'project'));
       const dl=document.createElement('button');dl.className='g mini';dl.textContent='🗑';dl.title='ลบงานนี้';
       dl.onclick=async()=>{
@@ -1806,14 +1983,14 @@ const HELP=[
 • กด 💾 บันทึกงาน เก็บไว้กลับมาแก้ต่อ (ระบบบันทึกอัตโนมัติให้อยู่แล้ว)
 
 ดูปุ่มทั้งหมดในผลลัพธ์ที่หัวข้อ 🧰 ผลลัพธ์`},
-{id:'srt',h:'มีไฟล์ซับอยู่แล้ว (.srt / .vtt)',b:`ใช้ช่อง "นำเข้าซับที่มีอยู่แล้ว" ใกล้ด้านบน เลือกไฟล์ .srt, .vtt หรือ .txt ที่ส่งออกจากที่นี่ แล้วไฟล์จะเข้ามาเป็นกล่องผลลัพธ์ ให้แก้ แปล ฟังเสียง หรือส่งออกใหม่ได้ ถ้าเลือกวิดีโอไว้ด้วย จะกด 🔊 ฟัง หรือ ▶ ไปดูตรงเวลานั้นได้
+{id:'srt',h:'มีไฟล์ซับอยู่แล้ว (.srt / .vtt)',b:`เปิดแถบ "📥 มีไฟล์ซับอยู่แล้ว? นำเข้ามาแก้" ใต้วิดีโอ เลือกไฟล์ .srt, .vtt หรือ .txt ที่ส่งออกจากที่นี่ แล้วไฟล์จะเข้ามาเป็นกล่องผลลัพธ์ ให้แก้ แปล ฟังเสียง หรือส่งออกใหม่ได้ ถ้าเลือกวิดีโอไว้ด้วย จะกด 🔊 ฟัง หรือ ▶ ไปดูตรงเวลานั้นได้
 
 ถ้ามีผลลัพธ์อยู่แล้ว จะถามว่าเพิ่มต่อท้ายหรือแทนที่ทั้งหมด และกด ↩ ย้อนกลับได้`},
 {id:'tips',h:'คำแนะนำสั้นๆ ก่อนเริ่ม',b:`• ทดสอบเฟรมก่อนสแกนจริงเสมอ ประหยัดเวลาไปได้มาก
 • กรอบแคบพอดีบรรทัดซับ ดีกว่ากรอบใหญ่
 • ซับขึ้นตัวหนังสือสีอะไร ให้เลือกโหมดให้ตรงสี
 • ไม่ต้องกลัวผิด: ลบมีถามก่อนและมีถังขยะ รวม/แยกมี ↩ ย้อนกลับ และงานบันทึกอัตโนมัติ
-• ไม่รู้ว่าช่องไหนคืออะไร กดปุ่ม ⓘ ข้างช่องนั้นได้เลย`}
+• ตัวเลือกที่ไม่ค่อยใช้ซ่อนอยู่ในแถบพับ (แตะเพื่อเปิด) บนแถบมีสรุปค่าที่ตั้งไว้\n• ไม่รู้ว่าช่องไหนคืออะไร กดปุ่ม ⓘ ข้างช่องนั้นได้เลย`}
 ]},
 {key:'settings',tab:'ตั้งค่า',items:[
 {id:'src',h:'แหล่งข้อมูล',b:`เลือกว่าจะดึงข้อความจากอะไร
@@ -1909,21 +2086,34 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 • WHITE_MIN, SAT_MAX, DARK_MAX, ADAPT_DELTA — ความเข้มของโหมดมีขอบ/โหมดมีสี (ลด WHITE_MIN หรือ ADAPT_DELTA ถ้าซับจางแล้วหาย)`}
 ]},
 {key:'result',tab:'ผลลัพธ์',items:[
-{id:'rowtools',h:'ปุ่มในแต่ละกล่อง',b:`• ติ๊กหน้ากล่อง — เลือกไว้แปลด้วย AI
+{id:'rowtools',h:'ปุ่มในแต่ละกล่อง',b:`ที่เห็นเสมอ:
+• ติ๊กหน้ากล่อง — เลือกไว้แปลด้วย AI (เลือกแล้วแผง "แปลด้วย AI" จะเปิดให้เอง)
 • ▶ — เลื่อนไปดูวิดีโอตรงเวลาเริ่มของกล่อง
-• ช่องเวลาเริ่ม/จบ — พิมพ์แก้ได้ (เช่น 2:54 หรือ 00:02:54.250) ปุ่ม ⏱ ข้างช่อง = ตั้งเป็นเวลาปัจจุบันของวิดีโอ
+• ช่องเวลาเริ่ม/จบ — พิมพ์แก้ได้ (เช่น 2:54 หรือ 00:02:54.250)
 • 🔊 ฟัง — เล่นเสียงช่วงนั้น (ไม่เลื่อนหน้า เผื่อหัวท้ายนิดหน่อย) กดอีกครั้งเพื่อหยุด
-• ✂ แยก — แยกกล่องที่ตำแหน่งเคอร์เซอร์ในข้อความ (แบ่งเวลาตามความยาว) ถ้าไม่วางเคอร์เซอร์ จะแยกตรงกลาง
-• ⧉ แยกคงเวลา — แยกเหมือนกัน แต่ทั้งสองกล่องใช้ช่วงเวลาเดียวกัน ใช้กับซับสองคนที่ขึ้นพร้อมกัน
-• ＋ แทรกถัดไป — แทรกกล่องว่างต่อจากกล่องนี้ให้พิมพ์เอง
-• ⤵ รวมกับถัดไป — รวมกล่องนี้กับกล่องถัดไป
+• ✨ แปลใหม่ — แปลประโยคนี้ใหม่โดยใส่บริบทของฉาก
 • ✕ — ลบกล่อง (ถามก่อน และเข้าถังขยะ)
-• ช่อง "ผู้พูด" และป้าย "กรอบ N" — โผล่เมื่อมีข้อมูลนั้น`},
+• ช่อง "ผู้พูด"/ชื่อตัวละคร และป้าย "กรอบ N" — โผล่เมื่อมีข้อมูลนั้น
+
+ในเมนู ⋯ เพิ่มเติม:
+• ✂ แยก — แยกกล่องที่ตำแหน่งเคอร์เซอร์ในข้อความ (แบ่งเวลาตามความยาว) วางเคอร์เซอร์ก่อนเปิดเมนู ถ้าไม่วาง จะแยกตรงกลาง
+• ⧉ แยกคงเวลา — แยกเหมือนกัน แต่ทั้งสองกล่องใช้ช่วงเวลาเดียวกัน ใช้กับซับสองคนที่ขึ้นพร้อมกัน
+• ＋ แทรกกล่องว่าง — แทรกกล่องว่างต่อจากกล่องนี้ให้พิมพ์เอง
+• ⤵ รวมกับถัดไป — รวมกล่องนี้กับกล่องถัดไป
+• ⏱ ตั้งเวลาเริ่ม/จบ — ตั้งเป็นเวลาปัจจุบันของวิดีโอ (เลื่อนวิดีโอไปจุดที่ต้องการก่อน)`},
+{id:'retr',h:'แปลใหม่เฉพาะบางประโยค (ใส่บริบท/prompt)',b:`ใช้เมื่อคำแปลของบางประโยคไม่ตรงกับสถานการณ์ในฉาก (เช่น "Come on!" ตอนประตูกำลังจะปิดต้องรีบวิ่ง ไม่ใช่ "มาเถอะ")
+• กดปุ่ม ✨ แปลใหม่ ในกล่องนั้น (หรือติ๊กหลายกล่องแล้วกด "✨ แปลใหม่ที่เลือก + บริบท")
+• เขียน "บริบทของฉาก" ให้ AI รู้ว่าเกิดอะไรขึ้น เช่น "ประตูกำลังจะปิด ต้องรีบวิ่งเข้าไปให้ทัน"
+• กล่องเดียวเลือกให้ AI เสนอ 3 แบบ แตะ "ใช้อันนี้" อันที่ใช่ ส่วนหลายกล่องได้ผลชุดเดียว
+• ติ๊ก "ส่งบรรทัดข้างเคียงเป็นบริบทด้วย" ให้ AI เห็นประโยคก่อน/หลัง (เอาออกถ้าฉากเปลี่ยน)
+• AI ได้รับต้นฉบับ คำแปลเดิม ชื่อผู้พูด ภาษาปลายทาง และคำแนะนำทั่วไปในแผงแปลด้วย
+• ใช้แล้วย้อนกลับด้วย ↩ ได้ และบริบทที่เขียนไว้จะถูกจำ (ปุ่มขึ้นสัญลักษณ์ 📝) ครั้งต่อไปที่กดแปลรวม AI จะทำตามบริบทนั้นของกล่องด้วย
+• ต้องตั้งค่า AI ก่อน`},
 {id:'undo',h:'ย้อนกลับ / ถังขยะ',b:`• ปุ่ม ↩ ย้อนกลับ (เหนือรายการ) — ย้อนการรวม แยก นำเข้าไฟล์ และการถอดเสียงช่วง ได้ไล่ย้อนหลังสูงสุด 30 ขั้น ถ้าคุณแก้ข้อความหลังจากนั้น จะถามก่อน
 • 🗑 ถังขยะ — เก็บกล่องที่ลบ (50 รายการล่าสุด) ดูได้ว่าลบอะไรไป กด ↩ กู้คืนได้ ล้างถังขยะต้องกด 2 ครั้ง
 • ถังขยะและประวัติย้อนกลับจะถูกล้างเมื่อสแกนใหม่`},
 {id:'addhere',h:'เติมซับที่ตกหล่น',b:`## โหมดอ่านภาพ
-เลื่อนวิดีโอไปที่ซับที่ตกหล่นให้เห็นเต็มประโยค แล้วกด "＋ เพิ่มซับตรงนี้" เครื่องจะอ่านเฟรมนั้น หาเวลาเริ่ม-จบให้เอง (ย้อนหลัง/ไปข้างหน้า ไม่เกิน 30 วินาที) แล้วแทรกเข้าผลลัพธ์ตามลำดับเวลา
+เปิดแถบ "เติมซับที่ตกหล่น" ในขั้นตอนที่ 2 เลื่อนวิดีโอไปที่ซับที่ตกหล่นให้เห็นเต็มประโยค แล้วกด "＋ เพิ่มซับตรงนี้" เครื่องจะอ่านเฟรมนั้น หาเวลาเริ่ม-จบให้เอง (ย้อนหลัง/ไปข้างหน้า ไม่เกิน 30 วินาที) แล้วแทรกเข้าผลลัพธ์ตามลำดับเวลา
 
 ## โหมดถอดเสียง
 ใช้แถว "ถอดเสียงเฉพาะช่วง จาก … ถึง …"`},
@@ -1943,7 +2133,7 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 หลังสแกนในโหมดชื่อตัวละคร ระบบตั้งเป็น "ชื่อ: ข้อความ" ให้อัตโนมัติ เปลี่ยนได้ตามต้องการ`},
 {id:'save',h:'บันทึกงาน / กู้คืนงาน',b:`• ระบบบันทึกอัตโนมัติทุกครั้งที่แก้ไข (ตรวจทุก 3 วินาที) และเมื่อสลับแอป/ปิดหน้า เก็บในเบราว์เซอร์ของเครื่องนี้ 10 งานล่าสุด
 • 💾 บันทึกงาน — กดบันทึกทันที
-• 📂 งานที่บันทึกไว้ (ปุ่มด้านบน) — เปิด ลบ หรือ ⬇ สำรองงานเป็นไฟล์ .v2s.json (นำเข้ากลับได้จากช่อง "นำเข้าซับที่มีอยู่แล้ว")
+• 📂 งานที่บันทึกไว้ (ปุ่มด้านบน) — เปิด ลบ หรือ ⬇ สำรองงานเป็นไฟล์ .v2s.json (นำเข้ากลับได้จากแถบ "📥 มีไฟล์ซับอยู่แล้ว?")
 • เปิดหน้าใหม่ จะมีแถบเสนอกู้คืนงานล่าสุด หรือเลือกวิดีโอเรื่องเดิมแล้วระบบจะถามเอง
 • ไม่บันทึก API key และไม่บันทึกตัวไฟล์วิดีโอ (ต้องเลือกไฟล์เดิมใหม่เพื่อฟัง/ตรวจเวลา)
 • ถ้าล้างข้อมูลเบราว์เซอร์ งานจะหาย ควรกดสำรองงานสำคัญไว้`}
@@ -2048,6 +2238,16 @@ document.querySelectorAll('#helpgrp button').forEach(b=>{b.onclick=()=>openHelp(
   const host=e.closest('label')||e;host.insertAdjacentElement('afterend',b);
 });
 try{if(!localStorage.getItem('v2srt_help_seen')){localStorage.setItem('v2srt_help_seen','1');setTimeout(()=>toast('ไม่แน่ใจว่าช่องไหนคืออะไร? กดปุ่ม ❓ มุมขวาบน หรือ ⓘ ข้างช่องตั้งค่า'),1200);}}catch(e){}
+
+/* ---------- สรุปค่าที่ตั้งไว้บนหัวข้อแบบพับ (ไม่ต้องเปิดดู) ---------- */
+function updSums(){
+  const set=(id,t)=>{const e=$(id);if(e) e.textContent=t?'· '+t:'';};
+  set('sum-more','วิธีอ่าน: '+($('engine').value==='ai'?'OCR + AI':'OCR ในเครื่อง')+' · ความมั่นใจ '+$('conf').value);
+  set('sum-box',boxes.length+' กรอบ'+($('namemode').checked?' · ชื่อตัวละคร: เปิด':''));
+  set('sum-aud',$('aeng').value==='gemini'?'Gemini':'Whisper '+$('wsize').value);
+}
+['engine','conf','typing','namemode','aeng','wsize','mode'].forEach(id=>{$(id).addEventListener('change',updSums);$(id).addEventListener('input',updSums);});
+updSums();
 
 /* ---------- ติดตั้งเป็นแอป + อัปเดตอัตโนมัติ (ทำงานเมื่อเปิดจากเว็บ https เท่านั้น) ---------- */
 function reloadPage(){location.reload();}
