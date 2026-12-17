@@ -81,6 +81,10 @@ details.dd>summary{display:inline-block;padding:9px 14px;border:1px solid var(--
 .rtool .row{margin-top:8px}
 #trhint{display:none!important}
 .menu button{width:100%;text-align:left;margin-top:8px}
+.panel{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.ptitle{font-weight:600}
+.ptitle .sum{font-weight:400;color:var(--mut);font-size:.8rem;margin-left:6px}
+.checks{display:flex;gap:6px 16px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;font-size:.9rem}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .rb.nm{border-color:#38bdf8;background:rgba(56,189,248,.08)}
@@ -142,6 +146,7 @@ details.card[open] summary{margin-bottom:4px}
 <div class="card">
   <div class="step"><b>1</b> เลือกวิดีโอ</div>
   <input type="file" id="file" accept="video/*">
+  <div class="row"><label>หรือนำเข้าไฟล์ซับที่มีอยู่แล้ว (.srt / .vtt) เพื่อแก้ไขคู่กับวิดีโอ <input type="file" id="srtfile"></label></div>
   <div class="box" id="vbox"><video id="v" muted playsinline></video><div id="rois"></div><div id="draw"></div></div>
   <div class="row ctl">
     <button id="pp" class="g" disabled>▶</button>
@@ -151,10 +156,6 @@ details.card[open] summary{margin-bottom:4px}
     <button id="mu" class="g" disabled title="เปิด/ปิดเสียงวิดีโอ">🔇</button>
     <span id="tm">0:00 / 0:00</span>
   </div>
-  <details class="opt"><summary>📥 มีไฟล์ซับอยู่แล้ว? นำเข้ามาแก้ (.srt / .vtt)</summary>
-    <div class="row"><input type="file" id="srtfile"></div>
-    <div class="hint">รองรับ .srt, .vtt และ .txt ที่ส่งออกจากที่นี่ แก้ไขคู่กับวิดีโอได้</div>
-  </details>
 
   <div class="step"><b>2</b> ตั้งค่า</div>
   <div class="row">
@@ -166,10 +167,11 @@ details.card[open] summary{margin-bottom:4px}
   </div>
 
   <div id="imgctl">
-    <div class="hint">เลื่อนวิดีโอไปที่ซับ → ลากกรอบครอบบรรทัดซับ → ทดสอบเฟรม → เริ่มสแกน</div>
+    <div class="hint">เลื่อนวิดีโอไปที่ซับ → ลากกรอบครอบบรรทัดซับ → ทดสอบเฟรม → เริ่มสแกน · ซับที่สแกนพลาด: เลื่อนไปที่ซับนั้นแล้วกด "＋ เพิ่มซับตรงนี้"</div>
     <div class="row">
       <button id="pick" class="g" disabled>ลากเลือกพื้นที่ซับ</button>
       <button id="test" class="g" disabled>ทดสอบเฟรมนี้</button>
+      <button id="addcue" class="g" disabled>＋ เพิ่มซับตรงนี้</button>
       <button id="reset" class="g" disabled>รีเซ็ตกรอบ</button>
     </div>
     <div class="row">
@@ -184,21 +186,17 @@ details.card[open] summary{margin-bottom:4px}
           <option value="raw">ภาพต้นฉบับ (ไม่ปรับ)</option>
         </select></label>
     </div>
-    <details class="opt" id="opt-more"><summary>ตัวเลือกเพิ่มเติม <span class="sum" id="sum-more"></span></summary>
-      <div class="row">
-        <label>วิธีอ่านข้อความ
-          <select id="engine">
-            <option value="local">OCR ในเครื่อง (ฟรี)</option>
-            <option value="ai">OCR + AI ตรวจแก้ (ใช้คีย์ใน "ตั้งค่า AI")</option>
-          </select></label>
-      </div>
-      <div class="row">
-        <label>ความมั่นใจต่อคำ <input type="number" id="conf" value="45" min="0" max="95" style="width:65px"></label>
-      </div>
-      <div class="row">
-        <label><input type="checkbox" id="typing" checked> ซับค่อยๆ โผล่ทีละตัว (รวมเป็นประโยคเดียว)</label>
-      </div>
-    </details>
+    <div class="row">
+      <label>วิธีอ่านข้อความ
+        <select id="engine">
+          <option value="local">OCR ในเครื่อง (ฟรี)</option>
+          <option value="ai">OCR + AI ตรวจแก้ (ใช้คีย์ใน "ตั้งค่า AI")</option>
+        </select></label>
+    </div>
+    <div class="row">
+      <label>ความมั่นใจต่อคำ <input type="number" id="conf" value="45" min="0" max="95" style="width:65px"></label>
+      <label><input type="checkbox" id="typing" checked> ซับค่อยๆ โผล่ทีละตัว (รวมเป็นประโยคเดียว)</label>
+    </div>
     <details class="opt" id="opt-box"><summary>กรอบหลายตำแหน่ง &amp; ชื่อตัวละคร <span class="sum" id="sum-box"></span></summary>
       <div class="row">
         <span style="font-size:.9rem;color:var(--mut)">กรอบสแกน:</span><span id="chips" class="chips"></span>
@@ -220,10 +218,6 @@ details.card[open] summary{margin-bottom:4px}
         <span class="hint" style="margin:0;flex-basis:100%">กรอบสีฟ้า (ป้าย "ชื่อ") = กรอบอ่านชื่อตัวละคร กรอบอื่น = กรอบคำพูด · ลากกรอบชื่อให้ครอบเฉพาะชื่อ</span>
       </div>
     </details>
-    <details class="opt" id="opt-add"><summary>เติมซับที่ตกหล่น</summary>
-      <div class="hint">เลื่อนวิดีโอไปที่ซับที่สแกนพลาดให้เห็นเต็มประโยค แล้วกดปุ่ม ไม่ต้องสแกนใหม่ทั้งเรื่อง</div>
-      <div class="row"><button id="addcue" class="g" disabled>＋ เพิ่มซับตรงนี้</button></div>
-    </details>
   </div>
 
   <div id="audctl" style="display:none">
@@ -239,29 +233,25 @@ details.card[open] summary{margin-bottom:4px}
           <option value="gemini">AI: Gemini (ใช้คีย์ใน "ตั้งค่า AI")</option>
         </select></label>
     </div>
-    <details class="opt" id="opt-aud"><summary>ตัวเลือกถอดเสียง <span class="sum" id="sum-aud"></span></summary>
-      <div class="row" id="wrow">
-        <label>ขนาดโมเดล Whisper
-          <select id="wsize">
-            <option value="tiny">tiny (~40MB เร็ว แม่นน้อย)</option>
-            <option value="base" selected>base (~75MB แนะนำ)</option>
-            <option value="small">small (~250MB แม่นกว่า ช้า)</option>
-          </select></label>
-        <label><input type="checkbox" id="wsplit" checked> ตัดกล่องตามประโยค/ช่วงเงียบ</label>
-      </div>
-      <div class="row" id="asrow" style="display:none">
-        <label><input type="checkbox" id="aspk"> แยกผู้พูด (AI ประมาณจากเสียง)</label>
-      </div>
-    </details>
-    <details class="opt"><summary>ถอดเสียงเฉพาะช่วง (เติมประโยคที่ตกหล่น)</summary>
-      <div class="row">
-        <span style="font-size:.9rem;color:var(--mut)">จาก</span>
-        <input id="afrom" class="ti" placeholder="0:00" autocomplete="off"><button id="afromnow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
-        <span style="color:var(--mut)">ถึง</span>
-        <input id="ato" class="ti" placeholder="+10 วินาที" autocomplete="off"><button id="atonow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
-      </div>
-      <div class="row"><button id="addaud" class="g" disabled>＋ ถอดช่วงนี้แล้วเพิ่ม</button></div>
-    </details>
+    <div class="row" id="wrow">
+      <label>ขนาดโมเดล Whisper
+        <select id="wsize">
+          <option value="tiny">tiny (~40MB เร็ว แม่นน้อย)</option>
+          <option value="base" selected>base (~75MB แนะนำ)</option>
+          <option value="small">small (~250MB แม่นกว่า ช้า)</option>
+        </select></label>
+      <label><input type="checkbox" id="wsplit" checked> ตัดกล่องตามประโยค/ช่วงเงียบ</label>
+    </div>
+    <div class="row" id="asrow" style="display:none">
+      <label><input type="checkbox" id="aspk"> แยกผู้พูด (AI ประมาณจากเสียง)</label>
+    </div>
+    <div class="row">
+      <span style="font-size:.9rem;color:var(--mut)">ถอดเสียงเฉพาะช่วง (เติมประโยคที่ตกหล่น) จาก</span>
+      <input id="afrom" class="ti" placeholder="0:00" autocomplete="off"><button id="afromnow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
+      <span style="color:var(--mut)">ถึง</span>
+      <input id="ato" class="ti" placeholder="+10 วินาที" autocomplete="off"><button id="atonow" class="g mini" title="ตั้งเป็นเวลาปัจจุบันของวิดีโอ">⏱</button>
+      <button id="addaud" class="g" disabled>＋ ถอดช่วงนี้แล้วเพิ่ม</button>
+    </div>
     <div class="hint" id="anote">Whisper โหลดโมเดลครั้งแรกต้องมีอินเทอร์เน็ต ประมวลผลในเครื่อง อาจนานกว่าความยาววิดีโอ ควรเสียบชาร์จ</div>
   </div>
 
@@ -281,39 +271,36 @@ details.card[open] summary{margin-bottom:4px}
     <div class="row" id="savebar"><button id="savebtn">💾 บันทึก</button><span class="hint" id="savestat" style="margin:0">ยังไม่ได้บันทึก</span></div>
     <div class="row" id="trashbar" style="display:none"><button id="undobtn" class="g" style="display:none">↩ ย้อนกลับ</button><button id="trashbtn" class="g">🗑 ถังขยะ (0)</button><span class="hint" id="trhint" style="margin:0">ข้อความที่ลบแล้วกู้คืนได้จากที่นี่</span></div>
   </div>
-  <details class="opt" id="trpanel"><summary>🌐 แปลด้วย AI <span class="sum">ติ๊กกล่องที่ต้องการ แล้วกดแปล</span></summary>
+  <div class="panel" id="trpanel">
+    <div class="ptitle">🌐 แปลด้วย AI <span class="sum">ติ๊กกล่องที่ต้องการ แล้วกดแปล</span></div>
     <div class="row">
       <label><input type="checkbox" id="selall"> เลือกทั้งหมด</label>
       <label>แปลเป็น <input id="tlang" list="tl" value="Thai" style="width:130px"></label>
       <datalist id="tl"><option value="Thai"><option value="English"><option value="Japanese"><option value="Korean"><option value="Chinese"><option value="Indonesian"><option value="Vietnamese"></datalist>
     </div>
     <div class="row"><button id="trbtn">แปลข้อความที่เลือก (0)</button><button id="retrbtn" class="g" title="แปลใหม่เฉพาะกล่องที่ติ๊ก พร้อมใส่บริบท/prompt ของฉากนั้น">✨ แปลใหม่ + บริบท</button></div>
-    <details class="opt"><summary>ตัวเลือกการแปล</summary>
-      <div class="row"><label><input type="checkbox" id="trskip" checked> ข้ามที่แปลแล้ว</label></div>
-      <div class="row"><label><input type="checkbox" id="trfaith" checked> แปลคำหยาบ/ภาษาผู้ใหญ่ตรงตามต้นฉบับ (ไม่เซ็นเซอร์)</label></div>
-      <div class="row"><input id="textra" type="text" style="flex:1;min-width:200px" placeholder="คำแนะนำเพิ่มเติม (ไม่บังคับ) เช่น ชื่อเกม ชื่อตัวละคร น้ำเสียง"></div>
-    </details>
+    <div class="row checks">
+      <label><input type="checkbox" id="trskip" checked> ข้ามที่แปลแล้ว</label>
+      <label><input type="checkbox" id="trfaith" checked> แปลคำหยาบตรงตามต้นฉบับ (ไม่เซ็นเซอร์)</label>
+    </div>
+    <div class="row"><input id="textra" type="text" style="flex:1;min-width:200px" placeholder="คำแนะนำเพิ่มเติม (ไม่บังคับ) เช่น ชื่อเกม ชื่อตัวละคร น้ำเสียง"></div>
     <div class="hint" id="trlog">ติ๊กข้อความที่ต้องการด้านล่าง หรือ "เลือกทั้งหมด" แล้วกดแปล</div>
-  </details>
+  </div>
   <div id="cues"></div>
+  <div class="row" id="nmfmtrow" style="display:none">
+    <label>ใส่ชื่อตัวละครในไฟล์ .srt
+      <select id="nmfmt">
+        <option value="none">ไม่ใส่ชื่อ</option>
+        <option value="colon">ชื่อ: ข้อความ</option>
+        <option value="bracket">[ชื่อ] ข้อความ</option>
+        <option value="line">ชื่อ ขึ้นบรรทัดแรก</option>
+      </select></label>
+  </div>
   <div class="row" id="expbar">
-    <button id="dl">⬇ ดาวน์โหลด .srt</button>
-    <details class="dd" id="moreexp"><summary>รูปแบบอื่น ▾</summary>
-      <div class="ddmenu">
-        <button id="dltxt" class="g">.txt (มีเวลา)</button>
-        <button id="dltr" class="g" style="display:none">.srt คำแปล</button>
-        <button id="dlbi" class="g" style="display:none">.srt สองภาษา</button>
-        <div class="row" id="nmfmtrow" style="display:none;margin-top:0">
-          <label>ใส่ชื่อตัวละครใน .srt
-            <select id="nmfmt">
-              <option value="none">ไม่ใส่ชื่อ</option>
-              <option value="colon">ชื่อ: ข้อความ</option>
-              <option value="bracket">[ชื่อ] ข้อความ</option>
-              <option value="line">ชื่อ ขึ้นบรรทัดแรก</option>
-            </select></label>
-        </div>
-      </div>
-    </details>
+    <button id="dltr">⬇ ดาวน์โหลด .srt</button>
+    <button id="dl" class="g" style="display:none">.srt ต้นฉบับ</button>
+    <button id="dlbi" class="g" style="display:none">.srt สองภาษา</button>
+    <button id="dltxt" class="g">.txt (มีเวลา)</button>
   </div>
 </div>
 </main>
@@ -355,7 +342,6 @@ $('file').onchange=e=>{
   v.onerror=()=>log('เปิดไฟล์วิดีโอนี้ไม่ได้ (เบราว์เซอร์อาจไม่รองรับ codec)');
   srcUrl=URL.createObjectURL(f);
   v.src=srcUrl;
-  offerRestoreForFile(f);
 };
 
 /* ---------- กรอบสแกน (หลายกรอบ ลาก/ย้าย/ปรับขนาดได้) ---------- */
@@ -1574,11 +1560,10 @@ function updateTrUi(){
   const n=cues.filter(q=>q.sel).length;
   if(!trBusy) $('trbtn').textContent='แปลข้อความที่เลือก ('+n+')';
   $('selall').checked=cues.length>0&&n===cues.length;
-  if(n>0&&prevSelN===0) $('trpanel').open=true;   // เลือกกล่องแรกแล้ว เปิดแผงแปลให้เห็น (ไม่เปิดซ้ำถ้าผู้ใช้ปิดเอง)
-  prevSelN=n;
   $('nmfmtrow').style.display=cues.some(q=>(q.spk||'').trim())?'flex':'none';
   const has=cues.some(q=>q.tr);
-  $('dltr').style.display=$('dlbi').style.display=has?'inline-block':'none';
+  $('dltr').textContent=has?'⬇ ดาวน์โหลด .srt (คำแปล)':'⬇ ดาวน์โหลด .srt';
+  $('dl').style.display=$('dlbi').style.display=has?'':'none';   // ยังไม่มีคำแปล: ปุ่มหลักก็คือต้นฉบับอยู่แล้ว
 }
 function render(){
   const box=$('cues');
@@ -1892,13 +1877,6 @@ function openProject(rec){
   restoreProject(rec.data);
 }
 function fmtAt(t){try{return new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});}catch(e){return new Date(t).toISOString();}}
-function offerRestoreForFile(f){
-  if(cues.length) return;
-  const rec=listProjects().find(r=>r.id==='f:'+f.name+':'+f.size);
-  if(!rec) return;
-  askChoice('พบงานที่บันทึกไว้ของวิดีโอนี้',rec.count+' ข้อความ · บันทึกเมื่อ '+fmtAt(rec.at)+' — กู้คืนไหม?',[{key:'restore',label:'กู้คืนงานนี้'}])
-    .then(k=>{if(k==='restore') openProject(rec);});
-}
 function openProjects(){
   modal((card,close)=>{
     const list=listProjects();
@@ -1911,7 +1889,7 @@ function openProjects(){
       const t2=document.createElement('div');t2.className='mmeta';t2.textContent=r.count+' ข้อความ · '+fmtAt(r.at)+(r.file?' · วิดีโอ: '+r.file.name:'');
       info.append(t1,t2);
       const op=document.createElement('button');op.className='mini';op.textContent='เปิด';op.onclick=()=>{close();openProject(r);};
-      const bk=document.createElement('button');bk.className='g mini';bk.textContent='⬇ สำรอง';bk.title='ดาวน์โหลดเป็นไฟล์สำรอง (.json) นำเข้ากลับได้จากแถบ "มีไฟล์ซับอยู่แล้ว?"';
+      const bk=document.createElement('button');bk.className='g mini';bk.textContent='⬇ สำรอง';bk.title='ดาวน์โหลดเป็นไฟล์สำรอง (.json) นำเข้ากลับได้จากช่องนำเข้าไฟล์ซับ';
       bk.onclick=()=>save(JSON.stringify(r.data),'application/json','.v2s.json',(r.name||'project'));
       const dl=document.createElement('button');dl.className='g mini';dl.textContent='🗑';dl.title='ลบงานนี้';
       dl.onclick=async()=>{
@@ -1937,16 +1915,7 @@ window.addEventListener('beforeunload',e=>{                  // กำลัง�
   if(!$('stop').disabled||trBusy){e.preventDefault();e.returnValue='';}
 });
 refreshProjBtn();
-setTimeout(()=>{                                              // เปิดหน้ามาใหม่และมีงานค้าง → เสนอกู้คืนงานล่าสุด
-  const last=listProjects()[0];
-  if(!last||cues.length||$('stop').disabled===false) return;
-  const bar=document.createElement('div');bar.className='updbar';bar.id='restorebar';
-  const t=document.createElement('span');t.textContent='มีงานที่บันทึกไว้: '+(last.name||'(ไม่มีชื่อ)')+' · '+last.count+' ข้อความ · '+fmtAt(last.at);
-  const go=document.createElement('button');go.textContent='กู้คืน';go.onclick=()=>{bar.remove();openProject(last);};
-  const all=document.createElement('button');all.className='g';all.textContent='ดูทั้งหมด';all.onclick=()=>{bar.remove();openProjects();};
-  const x=document.createElement('button');x.className='g';x.textContent='ปิด';x.onclick=()=>bar.remove();
-  bar.append(t,go,all,x);document.body.append(bar);
-},400);
+
 
 /* ---------- วิธีใช้ / อธิบายการตั้งค่า ---------- */
 // เขียนข้อความด้วย: บรรทัดขึ้นต้น "## " = หัวข้อย่อย, "• " = รายการ, บรรทัดว่าง = เว้นระยะ
@@ -1983,14 +1952,14 @@ const HELP=[
 • กด 💾 บันทึกงาน เก็บไว้กลับมาแก้ต่อ (ระบบบันทึกอัตโนมัติให้อยู่แล้ว)
 
 ดูปุ่มทั้งหมดในผลลัพธ์ที่หัวข้อ 🧰 ผลลัพธ์`},
-{id:'srt',h:'มีไฟล์ซับอยู่แล้ว (.srt / .vtt)',b:`เปิดแถบ "📥 มีไฟล์ซับอยู่แล้ว? นำเข้ามาแก้" ใต้วิดีโอ เลือกไฟล์ .srt, .vtt หรือ .txt ที่ส่งออกจากที่นี่ แล้วไฟล์จะเข้ามาเป็นกล่องผลลัพธ์ ให้แก้ แปล ฟังเสียง หรือส่งออกใหม่ได้ ถ้าเลือกวิดีโอไว้ด้วย จะกด 🔊 ฟัง หรือ ▶ ไปดูตรงเวลานั้นได้
+{id:'srt',h:'มีไฟล์ซับอยู่แล้ว (.srt / .vtt)',b:`ใช้ช่อง "นำเข้าไฟล์ซับที่มีอยู่แล้ว" ใต้ปุ่มเลือกวิดีโอ เลือกไฟล์ .srt, .vtt หรือ .txt ที่ส่งออกจากที่นี่ แล้วไฟล์จะเข้ามาเป็นกล่องผลลัพธ์ ให้แก้ แปล ฟังเสียง หรือส่งออกใหม่ได้ ถ้าเลือกวิดีโอไว้ด้วย จะกด 🔊 ฟัง หรือ ▶ ไปดูตรงเวลานั้นได้
 
 ถ้ามีผลลัพธ์อยู่แล้ว จะถามว่าเพิ่มต่อท้ายหรือแทนที่ทั้งหมด และกด ↩ ย้อนกลับได้`},
 {id:'tips',h:'คำแนะนำสั้นๆ ก่อนเริ่ม',b:`• ทดสอบเฟรมก่อนสแกนจริงเสมอ ประหยัดเวลาไปได้มาก
 • กรอบแคบพอดีบรรทัดซับ ดีกว่ากรอบใหญ่
 • ซับขึ้นตัวหนังสือสีอะไร ให้เลือกโหมดให้ตรงสี
 • ไม่ต้องกลัวผิด: ลบมีถามก่อนและมีถังขยะ รวม/แยกมี ↩ ย้อนกลับ และงานบันทึกอัตโนมัติ
-• ตัวเลือกที่ไม่ค่อยใช้ซ่อนอยู่ในแถบพับ (แตะเพื่อเปิด) บนแถบมีสรุปค่าที่ตั้งไว้\n• ไม่รู้ว่าช่องไหนคืออะไร กดปุ่ม ⓘ ข้างช่องนั้นได้เลย`}
+• ส่วนที่พับได้มีแค่ "ตั้งค่า AI" กับ "กรอบหลายตำแหน่ง & ชื่อตัวละคร" ที่เหลือเห็นครบ ไม่ต้องเปิดหา (ระบบจำว่าเปิด/ปิดไว้)\n• ไม่รู้ว่าช่องไหนคืออะไร กดปุ่ม ⓘ ข้างช่องนั้นได้เลย`}
 ]},
 {key:'settings',tab:'ตั้งค่า',items:[
 {id:'src',h:'แหล่งข้อมูล',b:`เลือกว่าจะดึงข้อความจากอะไร
@@ -2102,7 +2071,7 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 • ⤵ รวมกับถัดไป — รวมกล่องนี้กับกล่องถัดไป
 • ⏱ ตั้งเวลาเริ่ม/จบ — ตั้งเป็นเวลาปัจจุบันของวิดีโอ (เลื่อนวิดีโอไปจุดที่ต้องการก่อน)`},
 {id:'retr',h:'แปลใหม่เฉพาะบางประโยค (ใส่บริบท/prompt)',b:`ใช้เมื่อคำแปลของบางประโยคไม่ตรงกับสถานการณ์ในฉาก (เช่น "Come on!" ตอนประตูกำลังจะปิดต้องรีบวิ่ง ไม่ใช่ "มาเถอะ")
-• กดปุ่ม ✨ แปลใหม่ ในกล่องนั้น (หรือติ๊กหลายกล่องแล้วกด "✨ แปลใหม่ที่เลือก + บริบท")
+• กดปุ่ม ✨ แปลใหม่ ในกล่องนั้น (หรือติ๊กหลายกล่องแล้วกด "✨ แปลใหม่ + บริบท")
 • เขียน "บริบทของฉาก" ให้ AI รู้ว่าเกิดอะไรขึ้น เช่น "ประตูกำลังจะปิด ต้องรีบวิ่งเข้าไปให้ทัน"
 • กล่องเดียวเลือกให้ AI เสนอ 3 แบบ แตะ "ใช้อันนี้" อันที่ใช่ ส่วนหลายกล่องได้ผลชุดเดียว
 • ติ๊ก "ส่งบรรทัดข้างเคียงเป็นบริบทด้วย" ให้ AI เห็นประโยคก่อน/หลัง (เอาออกถ้าฉากเปลี่ยน)
@@ -2113,16 +2082,17 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 • 🗑 ถังขยะ — เก็บกล่องที่ลบ (50 รายการล่าสุด) ดูได้ว่าลบอะไรไป กด ↩ กู้คืนได้ ล้างถังขยะต้องกด 2 ครั้ง
 • ถังขยะและประวัติย้อนกลับจะถูกล้างเมื่อสแกนใหม่`},
 {id:'addhere',h:'เติมซับที่ตกหล่น',b:`## โหมดอ่านภาพ
-เปิดแถบ "เติมซับที่ตกหล่น" ในขั้นตอนที่ 2 เลื่อนวิดีโอไปที่ซับที่ตกหล่นให้เห็นเต็มประโยค แล้วกด "＋ เพิ่มซับตรงนี้" เครื่องจะอ่านเฟรมนั้น หาเวลาเริ่ม-จบให้เอง (ย้อนหลัง/ไปข้างหน้า ไม่เกิน 30 วินาที) แล้วแทรกเข้าผลลัพธ์ตามลำดับเวลา
+ในขั้นตอนที่ 2 เลื่อนวิดีโอไปที่ซับที่ตกหล่นให้เห็นเต็มประโยค แล้วกด "＋ เพิ่มซับตรงนี้" เครื่องจะอ่านเฟรมนั้น หาเวลาเริ่ม-จบให้เอง (ย้อนหลัง/ไปข้างหน้า ไม่เกิน 30 วินาที) แล้วแทรกเข้าผลลัพธ์ตามลำดับเวลา
 
 ## โหมดถอดเสียง
 ใช้แถว "ถอดเสียงเฉพาะช่วง จาก … ถึง …"`},
-{id:'export',h:'ดาวน์โหลด / ส่งออก',b:`• .srt — ไฟล์ซับมาตรฐาน ใช้กับตัวเล่นวิดีโอส่วนใหญ่ (กล่องว่างจะถูกข้าม)
+{id:'export',h:'ดาวน์โหลด / ส่งออก',b:`ปุ่มอยู่ล่างสุดของผลลัพธ์:
+• ⬇ ดาวน์โหลด .srt (ปุ่มหลัก) — ใช้ "คำแปล" ถ้ามีการแปลแล้ว (กล่องที่ยังไม่แปลจะใช้ต้นฉบับแทน) ถ้ายังไม่เคยแปลเลย ก็คือต้นฉบับ
+• .srt ต้นฉบับ — เฉพาะภาษาเดิม (โผล่เมื่อมีคำแปลแล้ว)
+• .srt สองภาษา — ต้นฉบับกับคำแปลซ้อนสองบรรทัด (โผล่เมื่อมีคำแปลแล้ว)
 • .txt (มีเวลา) — บรรทัดละกล่อง [เวลา --> เวลา] ข้อความ ถ้ามีคำแปลจะขึ้นบรรทัดถัดไป นำเข้ากลับได้
-• .srt คำแปล — ใช้คำแปลแทน (กล่องที่ยังไม่แปลใช้ต้นฉบับ) — โผล่เมื่อมีการแปล
-• .srt สองภาษา — ต้นฉบับกับคำแปลซ้อนสองบรรทัด — โผล่เมื่อมีการแปล
 
-หมายเหตุ: .srt วางตำแหน่งบนจอไม่ได้ ซับสองคนที่เวลาซ้อนกันจะซ้อนกันที่ตำแหน่งเดียว`},
+หมายเหตุ: .srt วางตำแหน่งบนจอไม่ได้ ซับสองคนที่เวลาซ้อนกันจะซ้อนกันที่ตำแหน่งเดียว กล่องว่างจะถูกข้าม`},
 {id:'nmfmt',h:'ใส่ชื่อตัวละครในไฟล์ส่งออก',b:`เมื่อกล่องมีชื่อตัวละคร เลือกได้ว่าจะใส่ชื่อในไฟล์ .srt อย่างไร (มีผลกับ .srt ทั้ง 3 แบบ):
 • ไม่ใส่ชื่อ — มีแต่คำพูด
 • ชื่อ: ข้อความ — เช่น Sophia: Otherwise, you may…
@@ -2133,8 +2103,8 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 หลังสแกนในโหมดชื่อตัวละคร ระบบตั้งเป็น "ชื่อ: ข้อความ" ให้อัตโนมัติ เปลี่ยนได้ตามต้องการ`},
 {id:'save',h:'บันทึกงาน / กู้คืนงาน',b:`• ระบบบันทึกอัตโนมัติทุกครั้งที่แก้ไข (ตรวจทุก 3 วินาที) และเมื่อสลับแอป/ปิดหน้า เก็บในเบราว์เซอร์ของเครื่องนี้ 10 งานล่าสุด
 • 💾 บันทึกงาน — กดบันทึกทันที
-• 📂 งานที่บันทึกไว้ (ปุ่มด้านบน) — เปิด ลบ หรือ ⬇ สำรองงานเป็นไฟล์ .v2s.json (นำเข้ากลับได้จากแถบ "📥 มีไฟล์ซับอยู่แล้ว?")
-• เปิดหน้าใหม่ จะมีแถบเสนอกู้คืนงานล่าสุด หรือเลือกวิดีโอเรื่องเดิมแล้วระบบจะถามเอง
+• 📂 งานที่บันทึกไว้ (ปุ่มด้านบน) — เปิด ลบ หรือ ⬇ สำรองงานเป็นไฟล์ .v2s.json (นำเข้ากลับได้จากช่อง "นำเข้าไฟล์ซับที่มีอยู่แล้ว")
+• กู้คืนงานด้วยปุ่ม 📂 งานที่บันทึก ที่มุมบน (ระบบไม่เด้งถามเอง) แล้วเลือกวิดีโอเรื่องเดิมอีกครั้งเพื่อฟัง/ตรวจเวลา
 • ไม่บันทึก API key และไม่บันทึกตัวไฟล์วิดีโอ (ต้องเลือกไฟล์เดิมใหม่เพื่อฟัง/ตรวจเวลา)
 • ถ้าล้างข้อมูลเบราว์เซอร์ งานจะหาย ควรกดสำรองงานสำคัญไว้`}
 ]},
@@ -2171,7 +2141,7 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 5. ถอดเสียงด้วย AI ต้องเลือก Gemini เท่านั้น
 6. ต่อเน็ตอยู่ไหม`},
 {id:'t-refuse',h:'AI ไม่แปลคำหยาบ / ปฏิเสธบางบรรทัด',b:`ตรวจว่าติ๊ก "แปลคำหยาบ/ภาษาผู้ใหญ่ตรงตามต้นฉบับ" ไว้ ระบบจะลองแปลซ้ำบรรทัดที่ยังเป็นภาษาเดิม และแบ่งชุดแปลเพื่อแยกบรรทัดที่ถูกปฏิเสธ ถ้ายังไม่ได้ ลองสลับผู้ให้บริการ/โมเดล หรือแก้เอง`},
-{id:'t-lost',h:'ปิดหน้า/รีเฟรชแล้วงานหาย',b:`เปิดหน้าใหม่ กดแถบ "กู้คืน" หรือปุ่ม 📂 งานที่บันทึกไว้ ถ้าไม่มี อาจเพราะเปิดแบบไม่ระบุตัวตน หรือล้างข้อมูลเบราว์เซอร์ ผลที่ยังสแกนไม่เสร็จจะไม่ถูกบันทึก (บันทึกหลังสแกนเสร็จ)`},
+{id:'t-lost',h:'ปิดหน้า/รีเฟรชแล้วงานหาย',b:`เปิดหน้าใหม่ แล้วกดปุ่ม 📂 งานที่บันทึกไว้ที่มุมบน เลือกงานแล้วกด "เปิด" (ระบบไม่เด้งถามเอง) ถ้าไม่มี อาจเพราะเปิดแบบไม่ระบุตัวตน หรือล้างข้อมูลเบราว์เซอร์ ผลที่ยังสแกนไม่เสร็จจะไม่ถูกบันทึก (บันทึกหลังสแกนเสร็จ)`},
 {id:'t-bg',h:'พับจอ/ไปใช้แอปอื่นแล้วงานหยุด',b:`เบราว์เซอร์มือถือจะหน่วงหรือหยุดหน้าเว็บที่ไม่ได้อยู่หน้าจอ ทางที่ใช้ได้: เปิดหน้านี้ในโหมดแบ่งหน้าจอ/หน้าต่างลอย ตั้งเวลาปิดจอให้นานขึ้น เสียบชาร์จ และปิดแอปหนักอื่น`},
 {id:'t-sound',h:'กด 🔊 ฟังแล้วไม่ได้ยินเสียง',b:`• เช็กระดับเสียงสื่อและโหมดเงียบของเครื่อง
 • ไฟล์อาจไม่มีเสียง หรือเสียงใช้ codec ที่เบราว์เซอร์เล่นไม่ได้ (แปลงเป็น MP4/AAC)
@@ -2235,7 +2205,7 @@ document.querySelectorAll('#helpgrp button').forEach(b=>{b.onclick=()=>openHelp(
   const e=$(el);if(!e) return;
   const b=document.createElement('button');b.type='button';b.className='info';b.textContent='ⓘ';b.title='อธิบายช่องนี้';
   b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();openHelpFor(key);};
-  const host=e.closest('label')||e;host.insertAdjacentElement('afterend',b);
+  const lab=e.closest('label');if(lab) lab.append(b);else e.insertAdjacentElement('afterend',b);
 });
 try{if(!localStorage.getItem('v2srt_help_seen')){localStorage.setItem('v2srt_help_seen','1');setTimeout(()=>toast('ไม่แน่ใจว่าช่องไหนคืออะไร? กดปุ่ม ❓ มุมขวาบน หรือ ⓘ ข้างช่องตั้งค่า'),1200);}}catch(e){}
 
@@ -2248,6 +2218,12 @@ function updSums(){
 }
 ['engine','conf','typing','namemode','aeng','wsize','mode'].forEach(id=>{$(id).addEventListener('change',updSums);$(id).addEventListener('input',updSums);});
 updSums();
+
+/* ---------- จำสถานะเปิด/ปิดของหัวข้อแบบพับ (ไม่ให้เด้งกลับเอง) ---------- */
+document.querySelectorAll('details[id]').forEach(dt=>{
+  try{const v0=localStorage.getItem('v2srt_det_'+dt.id);if(v0!==null) dt.open=v0==='1';}catch(e){}
+  dt.addEventListener('toggle',()=>{try{localStorage.setItem('v2srt_det_'+dt.id,dt.open?'1':'0');}catch(e){}});
+});
 
 /* ---------- ติดตั้งเป็นแอป + อัปเดตอัตโนมัติ (ทำงานเมื่อเปิดจากเว็บ https เท่านั้น) ---------- */
 function reloadPage(){location.reload();}
