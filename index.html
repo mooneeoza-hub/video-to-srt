@@ -724,6 +724,30 @@ function frameJpeg(b){
   x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',0.88).split(',')[1];
 }
+// ภาพรวมกรอบชื่อ (บน) + กรอบคำพูด (ล่าง) ภาพเดียว ให้ AI อ่านทั้งชื่อและคำพูดในคำขอเดียว
+function frameJpegPair(tbox,nbox){
+  const a=roiPx(nbox),b=roiPx(tbox);
+  const ka=Math.min(2,Math.max(1,800/a.sw)),kb=Math.min(2,Math.max(1,1000/b.sw));
+  const wa=Math.round(a.sw*ka),ha=Math.round(a.sh*ka),wb=Math.round(b.sw*kb),hb=Math.round(b.sh*kb),gap=14;
+  const c=document.createElement('canvas');c.width=Math.max(wa,wb);c.height=ha+gap+hb;
+  const x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';
+  x.drawImage(v,a.sx,a.sy,a.sw,a.sh,0,0,wa,ha);
+  x.drawImage(v,b.sx,b.sy,b.sw,b.sh,0,ha+gap,wb,hb);
+  return c.toDataURL('image/jpeg',0.88).split(',')[1];
+}
+async function aiReadPair(b64,lang){
+  const L=lang==='tha'?'Thai':lang==='eng'?'English':'Thai and/or English';
+  const prompt=`This image has two stacked crops from the same video frame, separated by a grey gap. The TOP crop is a speaker name label (a character's name). The BOTTOM crop is the subtitle line(s) that character speaks (language: ${L}). `
+    +`Read both exactly as shown: keep the original spelling, punctuation and capitalization, join multiple subtitle lines with a single space, and do not translate or correct. Ignore anything that is not the name or the subtitle (watermarks, UI, art). `
+    +`Reply with ONLY a JSON object {"name": string, "text": string}. Use "" for name if there is no name label, and "" for text if there is no subtitle text.`;
+  const out=(await aiRaw(prompt,b64,300)).replace(/```[a-z]*/gi,'');
+  const a=out.indexOf('{'),b=out.lastIndexOf('}');
+  if(a>=0&&b>a){try{const o=JSON.parse(out.slice(a,b+1));return {name:cleanName(String(o.name||'')),text:cleanAI(String(o.text||''))};}catch(e){}}
+  const un=x=>{try{return JSON.parse('"'+x+'"');}catch(e){return x;}};     // JSON เพี้ยน: ดึงค่า name/text ด้วย regex ถ้าได้
+  const mt=out.match(/"text"\s*:\s*"((?:[^"\\]|\\.)*)"/),mn=out.match(/"name"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  if(mt||mn) return {name:cleanName(mn?un(mn[1]):''),text:cleanAI(mt?un(mt[1]):'')};
+  return {name:'',text:a>=0?'':cleanAI(out)};     // ตอบเป็นข้อความล้วน = คำพูด
+}
 function cleanAI(t){
   t=(t||'').replace(/```[a-z]*/gi,'').replace(/\s*\n+\s*/g,' ').trim();
   t=t.replace(/^["“'‘]+|["”'’]+$/g,'').trim();
@@ -803,16 +827,23 @@ async function aiTranslate(texts,before,target,extra,opt){
 // ให้ AI อ่านข้อความของแต่ละ cue ใหม่ (ใช้เฟรมช่วงท้าย cue ที่ซับพิมพ์ครบแล้ว)
 async function aiRefine(list,lang,step,p){
   p.style.display='block';p.value=0;
+  const nmOn=$('namemode').checked;
   const drop=new Set();let done=0;
   for(const q of list){
     if(stopFlag) break;
     await seek(Math.min(Math.max(q.start,q.end-step*1.5),Math.max(0,v.duration-0.05)));
-    let txt;
-    try{const tb=textBoxList();txt=cleanAI(await aiRead(frameJpeg(tb[(q.bx||1)-1]||tb[0]||R),lang));}
+    let txt,nm='';
+    try{
+      const tb=textBoxList(),tbox=tb[(q.bx||1)-1]||tb[0]||R,nbs=nmOn?boxes.filter(b=>b.role==='name'):[];
+      if(nbs.length){                                           // โหมดชื่อตัวละคร: ให้ AI อ่านชื่อ + คำพูดพร้อมกันจากภาพที่ประกอบกรอบชื่อกับกรอบคำพูด
+        const nbox=nbs[Math.min(Math.max(0,tb.indexOf(tbox)),nbs.length-1)];
+        const r=await aiReadPair(frameJpegPair(tbox,nbox),lang);txt=r.text;nm=r.name;
+      }else txt=cleanAI(await aiRead(frameJpeg(tbox),lang));
+    }
     catch(err){log('AI ผิดพลาด: '+(err.message||err)+' — ใช้ผลจาก OCR ในเครื่องแทน');return;}
-    if(txt==='') drop.add(q); else q.text=txt;
+    if(txt==='') drop.add(q);else{q.text=txt;if(nm) q.spk=nm;q.nmTop=nmOn?true:q.nmTop;}
     done++;p.value=done/list.length;
-    log(('AI ตรวจ '+done+'/'+list.length+' · '+(txt||'(ไม่พบซับ)')).slice(0,120));
+    log(('AI ตรวจ '+done+'/'+list.length+' · '+(nm?nm+': ':'')+(txt||'(ไม่พบซับ)')).slice(0,120));
   }
   const kept=list.filter(q=>!drop.has(q)),merged=[];
   for(const q of kept){   // cue ติดกันที่ AI อ่านได้ข้อความเดียวกัน → รวมกัน
@@ -821,6 +852,7 @@ async function aiRefine(list,lang,step,p){
     else merged.push(q);
   }
   cues=merged;
+  if(nmOn) canonNames(cues);
 }
 
 /* ---------- ทดสอบเฟรมเดียว ---------- */
@@ -1174,8 +1206,8 @@ function lev(a,b){
   return pr[n];
 }
 const cleanName=t=>(t||'').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'').trim();
-// ชื่อของแต่ละกล่อง = ชื่อที่อ่านได้บ่อยที่สุดในช่วงเวลาของกล่อง (จากกรอบชื่อที่จับคู่) จากนั้นรวมชื่อที่สะกดคล้ายกันซึ่งพบน้อยกว่ามาก (เช่น Sophla → Sophia)
-function assignNames(list,textIdx,nameIdx,samples){
+// ชื่อของแต่ละกล่อง = ชื่อที่อ่านได้บ่อยที่สุดในช่วงเวลาของกล่อง (จากกรอบชื่อที่จับคู่)
+function voteNames(list,textIdx,nameIdx,samples){
   for(const q of list){
     const nk=nameIdx[Math.min(Math.max(0,textIdx.indexOf(q._k)),nameIdx.length-1)];
     const votes=new Map();
@@ -1187,14 +1219,42 @@ function assignNames(list,textIdx,nameIdx,samples){
     let best=null;for(const v of votes.values()) if(!best||v.n>best.n) best=v;
     q._nm=best?[...best.raws.entries()].sort((a,b)=>b[1]-a[1])[0][0]:'';
   }
-  const freq=new Map();list.forEach(q=>{if(q._nm) freq.set(q._nm,(freq.get(q._nm)||0)+1);});
+}
+// กล่องที่ OCR อ่านชื่อไม่ออก: ลองอ่านชื่อซ้ำที่เฟรมกลางกล่องด้วยโหมดภาพอื่นของกรอบชื่อ (จำโหมดที่ได้ผลไว้ลองก่อน) ล้มเหลวติดกันหลายกล่องก็เลิก
+async function rescueNames(list,textIdx,nameIdx,worker,th,conf,usedMode){
+  const todo=list.filter(q=>!q._nm);
+  if(!todo.length) return;
+  let modes=['adapt','outline','light','dark','raw'].filter(m=>m!==usedMode),fails=0,n=0;
+  const rigs={};
+  for(const q of todo){
+    if(stopFlag||fails>=6) break;
+    const nk=nameIdx[Math.min(Math.max(0,textIdx.indexOf(q._k)),nameIdx.length-1)];
+    const o=rigs[nk]||(rigs[nk]=setupCanvas(boxes[nk]));
+    await seek(Math.min((q.start+q.end)/2,Math.max(0,v.duration-0.05)));
+    let found='';
+    for(const m of modes){
+      o.x.drawImage(v,o.sx,o.sy,o.sw,o.sh,0,0,o.c.width,o.c.height);   // วาดภาพดิบใหม่ทุกครั้ง (การแต่งภาพแก้ไขภาพเดิม)
+      const t=cleanName(await readFrame(worker,o.c,o.x,m,th,Math.min(conf,30)));
+      if(t&&/\p{L}{2,}/u.test(t)){found=t;modes=[m,...modes.filter(x=>x!==m)];break;}
+    }
+    if(found){q._nm=found;fails=0;}else fails++;
+    n++;log('หาชื่อตัวละครที่ OCR อ่านไม่ออก '+n+'/'+todo.length);
+  }
+}
+// รวมชื่อที่สะกดคล้ายกันแต่พบน้อยกว่ามาก (เช่น Sophla → Sophia) ใช้กับ q.spk ของกล่องที่เป็นโหมดชื่อตัวละคร
+function canonNames(list){
+  const freq=new Map();list.forEach(q=>{if(q.nmTop&&q.spk) freq.set(q.spk,(freq.get(q.spk)||0)+1);});
   const canon=[],map=new Map();
   for(const [nm,n] of [...freq.entries()].sort((a,b)=>b[1]-a[1])){
     const kn=norm(nm),thr=kn.length<=4?0:kn.length<=7?1:2;       // ชื่อสั้นไม่รวม (กัน Anna/Anne)
     const hit=canon.find(c=>lev(norm(c.nm),kn)<=thr&&n<=0.34*c.n);
     if(hit) map.set(nm,hit.nm);else{canon.push({nm,n});map.set(nm,nm);}
   }
-  list.forEach(q=>{q.spk=q._nm?map.get(q._nm):'';q.nmTop=true;delete q._nm;delete q._k;});
+  list.forEach(q=>{if(q.nmTop&&q.spk) q.spk=map.get(q.spk)||q.spk;});
+}
+function finalizeNames(list){
+  list.forEach(q=>{q.spk=q._nm||'';q.nmTop=true;delete q._nm;delete q._k;});
+  canonNames(list);
 }
 
 $('go').onclick=async()=>{
@@ -1272,12 +1332,16 @@ $('go').onclick=async()=>{
       q.end=Math.min(q.end,dur);delete q.misses;if(textIdx.length>1)q.bx=textIdx.indexOf(k)+1;if(nmOn)q._k=k;all.push(q);
     });
   });
-  if(nmOn) assignNames(all,textIdx,nameIdx,samples);
+  if(nmOn){
+    voteNames(all,textIdx,nameIdx,samples);
+    if(engine!=='ai'&&!stopFlag){log('กำลังหาชื่อตัวละครที่ OCR อ่านไม่ออก…');await rescueNames(all,textIdx,nameIdx,worker,th,conf,nmMode);}
+    finalizeNames(all);
+  }
   cues=all.sort((a,b)=>a.start-b.start||(a.bx||0)-(b.bx||0));
   if(engine==='ai'&&cues.length&&!stopFlag){log('พบ '+cues.length+' ข้อความ · กำลังส่งให้ AI ตรวจ…');await aiRefine(cues,lang,step,p);}
   if(nmOn&&cues.some(q=>q.spk)&&$('nmfmt').value==='none') $('nmfmt').value='colon';   // มีชื่อตัวละครแล้ว ตั้งให้ใส่ชื่อใน .srt (เปลี่ยนได้)
   p.style.display='none';setBusy(false);$('stop').disabled=true;
-  log((stopFlag?`หยุดแล้ว พบ ${cues.length} ข้อความ`:`เสร็จแล้ว พบ ${cues.length} ข้อความ`)+(nmOn?' · ใส่ชื่อตัวละครให้แล้ว ตรวจ/แก้ในช่องชื่อเหนือข้อความ':'')+(!cues.length&&mode==='outline'?COLOR_HINT:''));
+  log((stopFlag?`หยุดแล้ว พบ ${cues.length} ข้อความ`:`เสร็จแล้ว พบ ${cues.length} ข้อความ`)+(nmOn?(cues.length&&!cues.some(q=>q.spk)?' · ⚠ ยังอ่านชื่อไม่ได้เลย: ตรวจกรอบชื่อและ "โหมดภาพของกรอบชื่อ" (กด ทดสอบเฟรมนี้) หรือเลือกวิธีอ่านเป็น "OCR + AI ตรวจแก้" ให้ AI อ่านชื่อ':' · ใส่ชื่อตัวละครให้แล้ว ตรวจ/แก้ในช่องชื่อเหนือข้อความ'):'')+(!cues.length&&mode==='outline'?COLOR_HINT:''));
   render();
 };
 $('stop').onclick=()=>{stopFlag=true};
@@ -1987,6 +2051,8 @@ const HELP=[
 • มีแต่กรอบคำพูดที่เป็นกล่องผลลัพธ์ ชื่อจะอยู่ในช่องชื่อเหนือข้อความ
 • ชื่อของแต่ละกล่องมาจากการโหวตชื่อที่อ่านได้ตลอดช่วงที่กล่องนั้นขึ้น และรวมชื่อที่สะกดคล้ายแต่พบน้อยกว่ามาก (เช่น Sophla → Sophia) ถ้ายังผิด แก้ที่ช่องชื่อ ระบบจะถามว่าจะแก้ทุกกล่องที่ใช้ชื่อเดิมด้วยไหม
 • มีหลายกรอบคำพูด จะจับคู่กับกรอบชื่อตามลำดับ (มีกรอบชื่อเดียว ใช้กับทุกกรอบคำพูด)
+• วิธีอ่านเป็น "OCR + AI ตรวจแก้": AI อ่านทั้งชื่อและคำพูดของแต่ละกล่องพร้อมกัน (แม่นกว่า ใช้ API 1 ครั้งต่อกล่อง)
+• วิธีอ่านเป็น OCR ในเครื่อง: กล่องที่ชื่อว่าง ระบบจะลองโหมดภาพอื่นกับกรอบชื่อให้เองที่เฟรมกลางกล่อง
 • ชื่อถูกส่งให้ AI ตอนแปลเป็นบริบท (ช่วยเรื่องสรรพนาม) แต่ไม่ถูกแปล
 • ปิดโหมดนี้ = ทุกกรอบกลับเป็นกรอบคำพูดตามปกติ`},
 {id:'lang',h:'ภาษา (ของซับในภาพ)',b:`บอก OCR ว่าตัวหนังสือในซับเป็นภาษาอะไร
@@ -2127,6 +2193,7 @@ AI เห็นบรรทัดก่อนหน้า 3 บรรทัด�
 • ถอดเสียง → ติ๊ก "ตัดกล่องตามประโยค/ช่วงเงียบ" หรือใช้ Gemini ติ๊ก "แยกผู้พูด"`},
 {id:'t-name',h:'ชื่อตัวละครไม่ขึ้น / อ่านผิด',b:`• กรอบชื่อต้องครอบเฉพาะชื่อ ไม่เอาเส้นตกแต่ง
 • ตั้ง "โหมดภาพของกรอบชื่อ" ให้ตรงสีชื่อ: ชื่อสีทอง/สีอื่น → มีสี/โปร่งแสง, ชื่อขาวมีขอบ → มีขอบเข้ม ลองด้วย "ทดสอบเฟรมนี้" (เลือกกรอบชื่อเป็นกรอบที่เลือกอยู่ แล้วดูภาพด้านล่าง)
+• อ่านชื่อไม่ออกเลย → เลือก "วิธีอ่านข้อความ" เป็น "OCR + AI ตรวจแก้" ให้ AI อ่านชื่อ
 • ชื่อผิดทั้งเรื่อง → แก้ที่ช่องชื่อ แล้วเลือก "ทุกกล่อง"
 • ฉากบรรยายที่ไม่มีชื่อ → ช่องชื่อจะว่าง กรอกเองได้`},
 {id:'t-slow',h:'ถอดเสียงช้า / ค้าง',b:`• ใช้โมเดล tiny หรือ base แทน small
